@@ -1,4 +1,4 @@
-const W=1920,H=1080,DUR=1254.264000;
+const W=1920,H=1080,DUR=1254.264;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const sm=x=>{x=cl(x);return x*x*(3-2*x)};
 const eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
@@ -130,7 +130,7 @@ const camT=(t,d,k,z0=1,a=1)=>{const p=cl(t/d),q=(p-.5)*2;switch(k){
  case'up':return{z:z0+.08,x:0,y:-90*a*q,r:0};case'down':return{z:z0+.08,x:0,y:90*a*q,r:0};
  case'dut':return{z:z0+.06+.12*p,x:0,y:0,r:(-2+4*p)*a};case'drift':return{z:z0+.05,x:60*a*Math.sin(t*.4),y:30*a*Math.sin(t*.3),r:.8*Math.sin(t*.25)};}
  return{z:z0,x:0,y:0,r:0}};
-function hum(x,y,s,pose='stand',col='#07070f',fl=1){const H=(cx,cy,r=22)=>`<circle cx="${cx}" cy="${cy}" r="${r}"/>`;let b='';
+function hum(x,y,s,pose='stand',col='#fff',fl=1){const H=(cx,cy,r=22)=>`<circle cx="${cx}" cy="${cy}" r="${r}"/>`;let b='';
  if(pose==='stand')b=H(0,-176)+`<path d="M-30,-150 Q0,-166 30,-150 L58,0 L-58,0Z"/><path fill="none" stroke-width="16" stroke-linecap="round" d="M-30,-146 L-46,-66 M30,-146 L46,-66"/>`;
  else if(pose==='raise')b=H(0,-176)+`<path d="M-30,-150 Q0,-166 30,-150 L58,0 L-58,0Z"/><path fill="none" stroke-width="15" stroke-linecap="round" d="M-28,-142 L-64,-208 M28,-142 L64,-208"/>`;
  else if(pose==='kneel')b=H(6,-120,21)+`<path d="M-26,-96 Q6,-110 34,-96 L62,0 L-62,0Z"/><path fill="none" stroke-width="14" stroke-linecap="round" d="M30,-94 L56,-40"/>`;
@@ -138,7 +138,7 @@ function hum(x,y,s,pose='stand',col='#07070f',fl=1){const H=(cx,cy,r=22)=>`<circ
  else if(pose==='lie')b=H(-84,-16,17)+`<path d="M-66,0 L92,0 Q100,-28 64,-32 L-62,-30Z"/>`;
  else if(pose==='sit')b=H(0,-128,21)+`<path d="M-28,-104 Q0,-118 28,-104 L76,0 L-76,0Z"/>`;
  else if(pose==='walk')b=H(4,-176)+`<path d="M-26,-150 Q4,-166 34,-150 L56,0 L-44,0Z"/><path fill="none" stroke-width="15" stroke-linecap="round" d="M-26,-146 L-52,-84 M34,-146 L58,-92"/>`;
- return `<g transform="translate(${x},${y}) scale(${s*fl},${s})" fill="${col}" stroke="${col}">${b}</g>`}
+ const W_=col==='#fff';return (W_?`<g transform="translate(${x},${y}) scale(${s*fl},${s})" fill="#000" stroke="#000" stroke-width="9" opacity=".35">${b}</g>`+glow(x,y-100*s,140*s,.35):'')+`<g transform="translate(${x},${y}) scale(${s*fl},${s})" fill="${col}" stroke="${col}">${b}</g>`}
 function ang(x,y,s,t,i,pose='stand',a=1){const bob=Math.sin(t*1.6+i)*6;
  return `<g opacity="${a}" transform="translate(0,${bob})">${glow(x,y-110*s,150*s,.85)}<g opacity=".5" transform="translate(${x},${y}) scale(${s})"><path d="M-14,-150 C-120,-250 -190,-110 -70,-20 C-120,-110 -60,-170 -14,-150Z M14,-150 C120,-250 190,-110 70,-20 C120,-110 60,-170 14,-150Z" fill="#fff6d6"/></g>${hum(x,y,s,pose,'#fff4cf')}</g>`}
 function fire(x,y,s,t,n=7,sp=60){let o='';for(let k=0;k<n;k++){const h=(150+70*rnd(k+3)+24*Math.sin(t*8+k*2))*s,w=34*s,X=x+(k-(n-1)/2)*sp*s,sw=6*Math.sin(t*6+k)*s;
@@ -206,7 +206,7 @@ SC.light=(t,d,T)=>{const p=cl(t/d),w=pop(T,18,.3,1.2);
  return cam(camT(t,d,'in',1,.5),s)+lb(960,700,'LIGHT AND ATMOSPHERE — NEVER A FACE',34,'#ffd98a',pop(T,19,0,1))};
 SC.ann=(t,d,T)=>sB(cl(t/d)*5.8)+(()=>{let o=glow(960,640,420+60*Math.sin(t),.3);return o})();
 SC.succ=(t,d,T)=>{let s=bgR('dusk')+glow(1400,640,300,.9)+`<circle cx="1400" cy="640" r="70" fill="#fff6d6"/>`+rays(1400,660,14,1700,t,2.5,.4)+mount(760,240,'#6a3d5e',2,t*4)+dune(860,60,'#8a4f3c',0,2,t,6)+dune(940,80,'#4a2a2a',300,5,t,10);
- const rows=[[900,.45,'#2a1620',14,18],[960,.7,'#160c12',10,28],[1030,1,'#07070f',7,44]];
+ const rows=[[900,.45,'#d9d2e6',14,18],[960,.7,'#eee8f5',10,28],[1030,1,'#fff',7,44]];
  rows.forEach(([y,sc,col,n,sp],ri)=>{for(let i=0;i<n;i++){const x=((i*260+t*sp*(ri%2?-1:1))%(n*260))-200;s+=hum(x,y,sc,'walk',col,ri%2?-1:1)}});
  s+=dune(1090,60,'#07070f',500,9,t,14);
  return cam(camT(t,d,'L',1.02,1),s)+lb(960,150,'KHALIFA: ONE GENERATION AFTER ANOTHER',40,'#ffd98a',pop(T,24,.6,1))+(T>A(27)?lb(960,220,'OR: ONE WHO JUDGES BETWEEN PEOPLE',38,'#ffffff',pop(T,27,.3,1)):'')};
@@ -217,7 +217,7 @@ SC.angels=(t,d,T)=>{let s=bgR('space')+stars(110,t,-4,2)+glow(960,-40,520,.95)+`
  return cam(camT(t,d,'in',1,1),s)+`<text x="960" y="520" font-size="${260+20*Math.sin(t*3)}" text-anchor="middle" fill="#ffe7a0" opacity="${pop(T,30,0,.8)*(1-sm((T-A(33))/.8))*.9}" style="${F};font-weight:700;paint-order:stroke;stroke:#a86a1a;stroke-width:6">?</text>`+REF(T,30,'THE ANGELS ASK',5,110)};
 SC.know=(t,d,T)=>{const w=pop(T,35,0,1.2),k=pop(T,37,0,1);
  let s=bgR('gold2')+glow(960,300,500+200*w,.9)+`<circle cx="960" cy="300" r="${120+60*w}" fill="#fff"/>`+rays(960,300,26,1900,t,3.4,.5);
- [[300,860,.5],[560,880,.58],[800,890,.66],[1120,890,.66],[1360,880,.58],[1620,860,.5]].forEach(([x,y,sc],i)=>s+=hum(x,y+60,sc*1.3,i%2?'bow':'stand','#1a2a44',i%3?1:-1));
+ [[300,860,.5],[560,880,.58],[800,890,.66],[1120,890,.66],[1360,880,.58],[1620,860,.5]].forEach(([x,y,sc],i)=>s+=hum(x,y+60,sc*1.3,i%2?'bow':'stand','#fff',i%3?1:-1));
  s+=orbs(36,t,100,1800,100,1000,'#fff',1);
  let o=cam(camT(t,d,'up',1,1),s);
  o+=lb(960,560,'I KNOW WHAT YOU DO NOT KNOW',62,'#ffffff',k*(1-sm((T-A(39)-1)/.8)),5);
@@ -227,7 +227,7 @@ const OBJ=['sun','moon','star','mount','tree','bird','fish','drop','leaf','fruit
 SC.names=(t,d,T)=>{const p=cl(t/d);
  let s=bgR('gold2')+glow(1300,340,300,.9)+rays(1300,360,14,1500,t,2.4,.45)+mount(640,200,'#4f8f86',2,0)+mount(700,160,'#2f7a63',5,150);
  s+=[0,1,2,3,4,5,6].map(i=>tree(100+i*330,760,.5+.08*(i%3),'#2f8f58',t,i)).join('')+`<rect x="-300" y="800" width="2800" height="400" fill="#143d2c"/>`;
- s+=hum(960,960,1.5,'stand','#07070f');
+ s+=hum(960,960,1.5,'stand','#fff');
  OBJ.forEach((k,i)=>{const a=pop(T,43,i*.9,.8)*(T<A(47)?1:.55),ang_=t*.5+i*.63,rr=300+60*Math.sin(t+i);
   s+=`<g opacity="${a}">${glow(960+Math.cos(ang_)*rr*1.5,520+Math.sin(ang_)*rr*.55,70,.7)}${ic(k,960+Math.cos(ang_)*rr*1.5,520+Math.sin(ang_)*rr*.55,1.1,'#fff3c8')}</g>`});
  const aN=pop(T,44,0,1);[220,420,1500,1700].forEach((x,i)=>{const bw=pop(T,47,i*.25,1);s+=ang(x,980,.7*aN+.01,t,i,bw>.5?'bow':'stand',aN)});
@@ -259,7 +259,7 @@ SC.clay=(t,d,T)=>{const mud=pop(T,73,0,1),form=pop(T,74,0,12),hard=pop(T,77,0,2)
  s+=`<rect x="-300" y="800" width="2600" height="500" fill="#1d130c"/><rect x="-300" y="800" width="2600" height="500" fill="#3a2414" opacity="${mud}"/>`;
  for(let i=0;i<14;i++){const x=200+i*120,ph=(t*.6+i*.37)%1;s+=`<circle cx="${x}" cy="${850+60*Math.sin(i)}" r="${10+18*ph}" fill="none" stroke="#6a4a2a" stroke-width="3" opacity="${(1-ph)*mud}"/>`}
  for(let i=0;i<30;i++){const x=300+rnd(i)*1300,ph=(t*.7+rnd(i+4)*3)%1.6;s+=`<circle cx="${x}" cy="${300+ph*540}" r="${4+rnd(i+2)*5}" fill="#4a2e1a" opacity="${(ph<1?1:0)*mud}"/>`}
- s+=`<g opacity="${form}">${glow(960,640,380,.45)}<g transform="translate(0,${(1-form)*60})">${hum(960,860,2.3,'stand','#5a3b22')}</g></g>`;
+ s+=`<g opacity="${form}">${glow(960,640,380,.45)}<g transform="translate(0,${(1-form)*60})">${hum(960,860,2.3,'stand','#fff')}</g></g>`;
  if(hard>0)for(let i=0;i<16;i++)s+=`<path d="M${860+rnd(i)*200},${420+rnd(i+3)*400} l${8+rnd(i)*20},${14+rnd(i+1)*24} l${-10},${10}" stroke="#d9b98a" stroke-width="3" fill="none" opacity="${hard*.7}"/>`;
  return cam(camT(t,d,'drift',1.04,1),s)+REF(T,73,'AL-HIJR · 15:26',4.5,120)+REF(T,75,'SAD · 38:71',4.5,120)+lb(960,200,'CLAY',110,'#e0b878',hard*pop(T,77,0,1),12)};
 
@@ -283,7 +283,7 @@ SC.hands=(t,d,T)=>{let s=bgR('night')+stars(80,t,-3,9)+glow(960,500,520,.9)+rose
 SC.soul=(t,d,T)=>{const lie=1-sm((T-A(97)-3.5)/2),sp=pop(T,96,0,2),w=pop(T,98,0,1);
  let s=bgR('night')+stars(120,t,-3,11)+`<path d="M-300,1100 Q500,880 960,900 T2200,880 L2200,1300 L-300,1300Z" fill="#150f0a"/>`;
  s+=`<polygon points="760,-100 1160,-100 1010,900 910,900" fill="url(#ray)" opacity="${.8*sp}"/>`+glow(960,-20,420,.9*sp);
- s+=`<g opacity="${lie}">${hum(960,905,1.9,'lie','#5a3b22')}</g><g opacity="${1-lie}">${glow(960,640,300,.8)}${hum(960,905,2.3,'stand','#07070f')}</g>`;
+ s+=`<g opacity="${lie}">${hum(960,905,1.9,'lie','#fff')}</g><g opacity="${1-lie}">${glow(960,640,300,.8)}${hum(960,905,2.3,'stand','#fff')}</g>`;
  for(let i=0;i<40;i++){const ph=((t*.4+i*.11)%1);s+=`<circle cx="${960+Math.sin(i)*90*(1-ph)}" cy="${900-ph*900}" r="${3+(i%3)*2}" fill="#fff3c8" opacity="${sp*(1-ph)*.9}"/>`}
  let o=cam(camT(t,d,'down',1.02,1),s)+REF(T,95,'AL-HIJR · 15:29',5,120);
  if(T>A(99))o+=`<g opacity="${pop(T,99,0,.8)}">${lb(480,900,'CLAY',64,'#e0b878',1,10)}</g>`;
@@ -291,7 +291,7 @@ SC.soul=(t,d,T)=>{const lie=1-sm((T-A(97)-3.5)/2),sp=pop(T,96,0,2),w=pop(T,98,0,
  return o};
 SC.soulq=(t,d,T)=>{let s=bgR('night')+stars(160,t,-4,13)+glow(960,460,380+30*Math.sin(t*2),.9)+`<circle cx="960" cy="460" r="${70+8*Math.sin(t*3)}" fill="#fff"/>`;
  for(let k=0;k<8;k++){const a=k*.785+t*.5;s+=`<path d="M960,460 Q${960+Math.cos(a)*200},${460+Math.sin(a)*200} ${960+Math.cos(a+.5)*420},${460+Math.sin(a+.5)*300}" stroke="#ffe7a0" stroke-width="3" fill="none" opacity=".5"/>`}
- for(let i=0;i<9;i++)s+=hum(260+i*180,1000,.55+.1*(i%2),'stand','#07070f');
+ for(let i=0;i<9;i++)s+=hum(260+i*180,1000,.55+.1*(i%2),'stand','#fff');
  let o=cam(camT(t,d,'in',1,.8),s)+REF(T,103,'AL-ISRA · 17:85',5,120);
  if(T>A(105)){const k=pop(T,105,0,1);o+=`<g opacity="${k}"><circle cx="960" cy="800" r="150" fill="none" stroke="#ffd98a" stroke-width="3"/><circle cx="960" cy="800" r="5" fill="#fff"/>${lb(960,990,'ALL KNOWLEDGE',26,'#ffd98a',1,6)}${lb(1250,806,'YOURS: A LITTLE',30,'#fff')}</g>`}
  if(T>A(107))o+=`<rect x="0" y="640" width="1920" height="6" fill="#ffd98a" opacity="${pop(T,107,0,1)*.7}"/>`+lb(960,600,'THE QUR\'AN SETS THE LIMIT',38,'#fff',pop(T,107,0,1));
@@ -299,19 +299,19 @@ SC.soulq=(t,d,T)=>{let s=bgR('night')+stars(160,t,-4,13)+glow(960,460,380+30*Mat
 SC.size=(t,d,T)=>{const g=pop(T,110,0,1.4);
  let s=bgR('dusk')+glow(1500,520,300,.9)+`<circle cx="1500" cy="520" r="70" fill="#fff6d6"/>`+rays(1500,540,12,1700,t,2.4,.35)+gnd(980,'#2a1620',50,1,t);
  [200,420,1650,1800].forEach((x,i)=>s+=tree(x,1000,.8,'#1b2a2a',t,i));
- const H=g*980;s+=`<g transform="translate(960,1010)"><g transform="scale(${1.0})">${hum(0,0,Math.max(.01,H/200),'stand','#07070f')}</g></g>`;
- s+=hum(1250,1010,1,'stand','#07070f')+hum(1330,1010,.9,'stand','#07070f');
+ const H=g*980;s+=`<g transform="translate(960,1010)"><g transform="scale(${1.0})">${hum(0,0,Math.max(.01,H/200),'stand','#fff')}</g></g>`;
+ s+=hum(1250,1010,1,'stand','#fff')+hum(1330,1010,.9,'stand','#fff');
  let o=cam(camT(t,d,'up',1,.8),s)+REF(T,109,'SAHIH AL-BUKHARI',5,120);
  if(T>A(111)){const a=pop(T,111,0,.8);o+=`<g opacity="${a}"><line x1="760" y1="30" x2="760" y2="1010" stroke="#ffd98a" stroke-width="4" stroke-dasharray="14 10"/>${lb(600,500,'60 CUBITS',54,'#ffe7a0')}</g>`}
  if(T>A(112))o+=lb(600,590,'≈ 27–30 METRES',44,'#fff',pop(T,112,0,.8));
  if(T>A(113))o+=lb(960,1060,'JUST AN ESTIMATE',30,'#ffd98a',pop(T,113,0,.8));
  return o};
 SC.greet=(t,d,T)=>{let s=bgR('gold2')+glow(960,260,420,.9)+rays(960,260,16,1700,t,2.8,.4)+mount(700,170,'#4f8f86',3,0)+`<rect x="-300" y="860" width="2800" height="400" fill="#143d2c"/>`;
- s+=hum(520,990,2.2,'stand','#07070f');[1180,1340,1500,1660].forEach((x,i)=>s+=ang(x,990,.95,t,i));
+ s+=hum(520,990,2.2,'stand','#fff');[1180,1340,1500,1660].forEach((x,i)=>s+=ang(x,990,.95,t,i));
  let o=cam(camT(t,d,'L',1.02,1),s);
  const a=pop(T,115,0,.7),b=pop(T,115,2.4,.7);
  o+=`<g opacity="${a}">${lb(620,360,'AS-SALAMU ALAYKUM',54,'#fff')}</g><g opacity="${b}">${lb(1420,400,'WA RAHMATULLAH',54,'#ffe7a0')}</g>`;
- if(T>A(116)){const c=pop(T,116,0,1);for(let i=0;i<7;i++)o+=hum(500+i*140,1060,2.2*Math.pow(.78,i)*c+.01,'stand','#0a0a14');o+=lb(960,200,'IN PARADISE: ADAM\'S FORM — AND HEIGHT SHRINKS OVER TIME',32,'#ffd98a',c)}
+ if(T>A(116)){const c=pop(T,116,0,1);for(let i=0;i<7;i++)o+=hum(500+i*140,1060,2.2*Math.pow(.78,i)*c+.01,'stand','#fff');o+=lb(960,200,'IN PARADISE: ADAM\'S FORM — AND HEIGHT SHRINKS OVER TIME',32,'#ffd98a',c)}
  return o};
 SC.week=(t,d,T)=>{let s=bgR('dawn')+glow(960,700,520,.8)+rays(960,720,18,1800,t,3.0,.4)+gnd(980,'#2a160d',60,2,t);
  const days=['SAT','SUN','MON','TUE','WED','THU','FRI'];const hl=pop(T,121,0,.8);
@@ -324,7 +324,7 @@ SC.prost=(t,d,T)=>{const gather=pop(T,124,0,1.5),flick=pop(T,125,0,.5),bowT=A(12
  const f=T>A(125)?.55+.45*Math.sin(t*14):1;
  const cols=[420,560,700,840,1080,1220,1360,1500],pos=(i)=>{const b=sm((T-bowT-i*.18)/1.0);return b};
  cols.forEach((x,i)=>{const b=pos(i);s+=`<g opacity="${gather*(flick>0?(.5+.5*f):1)}">${ang(x,960,.95,t,i,b>.5?'bow':'stand')}</g>`});
- s+=hum(960,1000,1.6,'stand','#07070f')+glow(960,800,200,.4);
+ s+=hum(960,1000,1.6,'stand','#fff')+glow(960,800,200,.4);
  if(T>A(128)){const o=pop(T,128,0,1.2);s+=`<g opacity="${o}">${ibl(1700,1000,1.0,t)}</g>`}
  if(T>A(125)&&T<A(127))s+=`<rect x="-900" y="-700" width="3800" height="2600" fill="#000" opacity="${.35*flick*(.6+.4*Math.sin(t*9))}"/>`;
  let o=cam(camT(t,d,'in',1,.8),s)+REF(T,126,'AL-HIJR · 15:30–31',5,120);
@@ -348,7 +348,7 @@ SC.quest=(t,d,T)=>{const w=pop(T,139,0,1.4);
  return o};
 SC.compare=(t,d,T)=>{const L=pop(T,148,0,1);const turn=pop(T,152,1,1.2);
  let s=bgR('fire')+`<rect x="960" y="-300" width="1500" height="1800" fill="#1d130c"/>`+glow(480,700,500,.8,'redg')+fire(480,1100,1.2+.3*L,t,6,110)+`<g opacity=".45"><rect x="960" y="800" width="1500" height="300" fill="#3a2414"/></g>`+glow(1440,600,360,.3);
- s+=`<g transform="translate(${480},${(1-L)*0})">${ibl(0,1000,1.1+.35*L,t,turn>.5?-1:1)}</g>`+hum(1440,1000,1.4-.2*L,'stand','#5a3b22')+`<rect x="955" y="-300" width="10" height="1800" fill="#000" opacity=".7"/>`;
+ s+=`<g transform="translate(${480},${(1-L)*0})">${ibl(0,1000,1.1+.35*L,t,turn>.5?-1:1)}</g>`+hum(1440,1000,1.4-.2*L,'stand','#fff')+`<rect x="955" y="-300" width="10" height="1800" fill="#000" opacity=".7"/>`;
  let o=cam(camT(t,d,'drift',1.03,1),s)+lb(480,180,'FIRE',100,'#ffb347',pop(T,149,0,.7),12)+lb(1440,180,'CLAY',100,'#e0b878',pop(T,151,0,.7),12);
  if(T>A(148))o+=lb(960,980,'"I AM BETTER THAN HIM"',54,'#fff',pop(T,148,0,.6)*(T<A(152)?1:0));
  if(T>A(152))o+=REF(T,152,'AL-HIJR · 15:33',4,120)+lb(960,980,'"NEVER WOULD I PROSTRATE"',54,'#fff',pop(T,153,0,.6));
@@ -363,7 +363,7 @@ SC.arr=(t,d,T)=>{const g=pop(T,155,0,3);
 SC.fork=(t,d,T)=>{const p=cl(t/d);
  let s=bgR('dusk')+glow(960,420,420,.8)+rays(960,440,12,1700,t,2.4,.35)+mount(520,200,'#5a3050',4,0);
  s+=`<path d="M640,1200 L930,560 L990,560 L1280,1200Z" fill="#3a2430"/><path d="M930,580 L520,470 L580,440 L960,540Z" fill="#6a5a50"/><path d="M990,580 L1400,470 L1340,440 L960,540Z" fill="#1a0a10"/><path d="M930,580 L520,470" stroke="#ffe7a0" stroke-width="6" opacity=".8"/>`;
- s+=hum(880+p*-300,1100-p*500,1.3-p*.9,'walk','#07070f')+`<rect x="-900" y="-700" width="3800" height="2600" fill="#1a0505" opacity="${.35*pop(T,160,0,1.5)}"/>`;
+ s+=hum(880+p*-300,1100-p*500,1.3-p*.9,'walk','#fff')+`<rect x="-900" y="-700" width="3800" height="2600" fill="#1a0505" opacity="${.35*pop(T,160,0,1.5)}"/>`;
  return cam(camT(t,d,'in',1,1),s)+lb(960,160,'ONE COMPARISON CHANGED A WHOLE PATH',46,'#fff',pop(T,159,.8,.8))};
 SC.expel=(t,d,T)=>{const w=1-.72*pop(T,163,1,3);let s=bgR('dawn2')+glow(960,500,300+240*w,.9)+`<circle cx="960" cy="500" r="${60+40*w}" fill="#fff8e0"/>`+rays(960,540,20,1800,t,3.0,.4*w+.1);
  s+=`<path fill-rule="evenodd" fill="#0a0f2a" d="M-3000,-3000 H5000 V3000 H-3000Z M${960-250*w-30},1100 L${960-250*w-30},560 Q960,${300+100*(1-w)} ${960+250*w+30},560 L${960+250*w+30},1100Z"/>`+`<rect x="-300" y="1000" width="2800" height="300" fill="#05060f"/>`;
@@ -376,7 +376,7 @@ SC.respite=(t,d,T)=>{const f=cl((T-A(167))/(ST[169]-ST[167])),flip=sm((T-A(169))
  s+=orbs(26,t,300,1600,100,1000,'#fff3c8',.8);
  return cam(camT(t,d,'in',1,.6),s)+lb(960,170,'RESPITE: UNTIL THE DAY OF RESURRECTION',44,'#ffe7a0',pop(T,168,0,.8))};
 SC.vow=(t,d,T)=>{const dirs=[['IN FRONT',.12,960,300,0],['BEHIND',.34,960,820,1],['RIGHT',.58,1520,640,2],['LEFT',.8,400,640,3]];
- let s=bgR('dark')+glow(960,640,460,.35)+`<path d="M760,1200 L900,360 L1020,360 L1160,1200Z" fill="#fff3c8" opacity=".25"/>`+rays(960,-100,8,1700,t,1.2,.25)+hum(960,1010,1.0,'walk','#07070f')+glow(960,900,150,.7);
+ let s=bgR('dark')+glow(960,640,460,.35)+`<path d="M760,1200 L900,360 L1020,360 L1160,1200Z" fill="#fff3c8" opacity=".25"/>`+rays(960,-100,8,1700,t,1.2,.25)+hum(960,1010,1.0,'walk','#fff')+glow(960,900,150,.7);
  dirs.forEach(([tx,f,x,y,i])=>{const a=fr(T,172,f,.8);if(a<=0)return;const ang_=Math.atan2(640-y,960-x),dist=1-.28*a;s+=`<g opacity="${a}"><path d="M${x},${y} L${x+Math.cos(ang_)*200},${y+Math.sin(ang_)*200}" stroke="#ff6a1a" stroke-width="8" stroke-dasharray="20 12"/><g transform="translate(${x},${y})">${glow(0,0,120,.6,'redg')}<circle r="44" fill="#140505"/><circle cx="-12" cy="-6" r="5" fill="#ff7a1a"/><circle cx="12" cy="-6" r="5" fill="#ff7a1a"/></g></g>`});
  let o=cam(camT(t,d,'dut',1,1),s)+REF(T,171,'AL-A\'RAF · 7:16–17',5,120);
  dirs.forEach(([tx,f,x,y])=>{o+=lb(x===960?960:x,y===300?240:(y===820?925:y+90),tx,36,'#ff9a5a',fr(T,172,f,.8))});
@@ -392,7 +392,7 @@ const garden=(t,tr=1,glw=1)=>{let s=bgR('gold2')+glow(1300,340,300,.9)+rays(1300
  s+=glow(960,620,520*glw,.5)+tree(960,930,2.3*tr,'#2a9a62',t,77);return s};
 SC.tree=(t,d,T)=>{const bar=pop(T,182,0,1.2);
  let s=garden(t)+`<g opacity="${bar}"><rect x="700" y="420" width="6" height="560" fill="#fff" opacity=".8"/><rect x="1220" y="420" width="6" height="560" fill="#fff" opacity=".8"/></g>`;
- s+=hum(380,1010,.8,'stand','#07070f')+hum(470,1010,.76,'stand','#07070f');
+ s+=hum(380,1010,.8,'stand','#fff')+hum(470,1010,.76,'stand','#fff');
  for(let i=0;i<8;i++)s+=`<circle cx="${820+(i%4)*90}" cy="${430+Math.floor(i/4)*90}" r="16" fill="#ffd98a"/>`;
  s+=orbs(40,t,-100,2000,300,1050,'#fff3c8',1.1);
  let o=cam(camT(t,d,'drift',1.05,1),s)+REF(T,181,'AL-BAQARAH · 2:35',5,120);
@@ -401,14 +401,14 @@ SC.tree=(t,d,T)=>{const bar=pop(T,182,0,1.2);
  if(T>A(188)){const a=pop(T,188,0,.8)*(T<A(191)?1:0);o+=`<g opacity="${a}">${ic('q',960,300,2,'#ffd98a')}${lb(960,220,'WHICH TREE? THE QUR\'AN IS SILENT',40,'#fff')}`+(T>A(189)?[['wheat',600],['grape',960],['fruit',1320]].map(([k,x])=>`<g opacity=".8">${ic(k,x,560,1.4,'#ffe3a0')}${ic('cross',x,560,1.4,'#ff6a6a')}</g>`).join('')+lb(960,720,'NOT ESTABLISHED BY AUTHENTIC PROOF',34,'#ffd98a'):'')+`</g>`}
  if(T>A(191)){const a=pop(T,191,0,.8);o+=`<g opacity="${a}">${glow(600,500,180,.6)}${ic('cloud',600,500,1.6,'#fff3c8')}${ic('tree',1320,500,1.8,'#7fe0a0')}${lb(960,480,'OR',44,'#ffd98a')}${lb(960,760,'WHERE WAS PARADISE? SCHOLARS DIFFER',36,'#fff')}</g>`}
  return o};
-SC.promise=(t,d,T)=>{let s=garden(t,.8,1.2)+hum(960,1010,1.0,'stand','#07070f')+hum(1060,1010,.95,'stand','#07070f');
+SC.promise=(t,d,T)=>{let s=garden(t,.8,1.2)+hum(960,1010,1.0,'stand','#fff')+hum(1060,1010,.95,'stand','#fff');
  const w=pop(T,193,0,1.5);for(let i=0;i<5;i++)s+=`<path d="M${60+i*70},${900+i*10} q40,-120 10,-240 q-30,100 -40,240Z" fill="#050509" opacity="${.65*w*(.6+.4*Math.sin(t*3+i))}"/>`;
  let o=cam(camT(t,d,'R',1.03,1),s)+REF(T,192,'TA-HA · 20:117–119',5,120);
  const P=[['fruit',197,.2,'NOT HUNGRY'],['robe',197,.6,'NOT UNCLOTHED'],['drop',198,.15,'NOT THIRSTY'],['sun',198,.6,'NOT SCORCHED']];
  P.forEach(([k,i,f,tx],j)=>{const a=fr(T,i,f,.7),x=380+j*387;o+=`<g opacity="${a}">${glow(x,330,130,.6)}${ic(k,x,330,1.8,k==='drop'?'#8fd8ff':'#ffe3a0')}${lb(x,470,tx,32,'#fff')}</g>`});
  return o};
 SC.whisper=(t,d,T)=>{const w=pop(T,201,0,2),tr=pop(T,204,0,1.4),f=pop(T,208,0,1);
- let s=garden(t,1,1+.4*tr)+hum(700,1010,1.1,'stand','#07070f')+hum(800,1010,1.05,'stand','#07070f');
+ let s=garden(t,1,1+.4*tr)+hum(700,1010,1.1,'stand','#fff')+hum(800,1010,1.05,'stand','#fff');
  for(let k=0;k<7;k++){const ph=((t*.12+k*.14)%1);s+=`<path d="M${1900-ph*1000},${300+k*90} q-120,-80 -240,0 t-240,0 t-240,0" stroke="#0a0510" stroke-width="${26-ph*10}" fill="none" opacity="${w*.7*(1-ph*.4)}" stroke-linecap="round"/>`}
  for(let k=0;k<4;k++){const r=((t*120+k*200)%700);s+=`<circle cx="760" cy="700" r="${r}" fill="none" stroke="#1a0a24" stroke-width="3" opacity="${.5*w*(1-r/700)}"/>`}
  let o=cam(camT(t,d,'in',1,1),s)+REF(T,202,'TA-HA · 20:120',5,120);
@@ -420,7 +420,7 @@ SC.whisper=(t,d,T)=>{const w=pop(T,201,0,2),tr=pop(T,204,0,1.4),f=pop(T,208,0,1)
 SC.fall=(t,d,T)=>{const dim=pop(T,212,0,2.5),p=cl(t/d);
  let s=bgR('gold2')+glow(960,540,620,.8*(1-dim*.7))+rays(960,100,14,1700,t,2.6,.4*(1-dim));
  s+=tree(960,980,3.2+.8*p,'#2a9a62',t,77);for(let i=0;i<7;i++)s+=`<g>${glow(780+i*60+(i%2)*10,520+(i%3)*80,50,.9*(1-dim*.4))}${ic('fruit',780+i*60,520+(i%3)*80,.8,'#ffd24a')}</g>`;
- s+=hum(380,1020,1.0,'stand','#07070f')+hum(480,1020,.95,'stand','#07070f');
+ s+=hum(380,1020,1.0,'stand','#fff')+hum(480,1020,.95,'stand','#fff');
  s+=`<rect x="-900" y="-700" width="3800" height="2600" fill="#05060f" opacity="${.5*dim}"/>`;
  let o=cam(camT(t,d,'in',1,1.2),s)+REF(T,211,'TA-HA · 20:121',5,120);
  if(T>A(214)){const a=pop(T,214,0,.8);o+=`<g opacity="${a}">${scroll(560,540,.9)}<g opacity="${pop(T,215,0,2.5)}"><rect x="360" y="300" width="400" height="500" fill="#05060f"/></g>${lb(560,800,'THE COVENANT: FORGOTTEN',30,'#ffd98a')}${glow(1360,560,150,.5)}<g transform="translate(1360,560)"><ellipse rx="12" ry="${34*(1-.6*pop(T,215,0,3))}" fill="#ffd98a"/></g>${lb(1360,800,'NO FIRM RESOLVE',30,'#ffd98a')}</g>`}
@@ -429,7 +429,7 @@ SC.fall=(t,d,T)=>{const dim=pop(T,212,0,2.5),p=cl(t/d);
 SC.cover=(t,d,T)=>{const c=pop(T,219,0,2),call=pop(T,220,0,1);
  let s=bgR('night')+stars(60,t,-2,19)+glow(960,300,400,.35)+tree(1500,1000,2.5,'#14402a',t,5)+tree(400,1000,2,'#14402a',t,6);
  for(let i=0;i<40;i++){const x=(rnd(i)*2000+t*(20+rnd(i+1)*30)*(i%2?1:-1)+2000)%2000,y=(rnd(i+2)*1100+t*(40+rnd(i+3)*40))%1100;s+=`<g transform="translate(${x},${y}) rotate(${t*60+i*40}) scale(.45)">${ic('leaf',0,0,1,'#2f8f58')}</g>`}
- s+=hum(860,1030,1.15,'kneel','#07070f')+hum(1040,1030,1.1,'kneel','#07070f');
+ s+=hum(860,1030,1.15,'kneel','#fff')+hum(1040,1030,1.1,'kneel','#fff');
  for(let i=0;i<10;i++)s+=`<g transform="translate(${800+i*34},${900-(i%3)*40}) rotate(${i*30}) scale(.6)" opacity="${c}">${ic('leaf',0,0,1,'#2f8f58')}</g>`;
  s+=`<polygon points="880,-100 1040,-100 1100,1000 820,1000" fill="url(#ray)" opacity="${.9*call}"/>`+glow(960,-30,380,call);
  for(let k=0;k<4;k++){const r=((t*140+k*180)%800);s+=`<ellipse cx="960" cy="1000" rx="${r}" ry="${r*.14}" fill="none" stroke="#fff3c8" stroke-width="3" opacity="${.5*call*(1-r/800)}"/>`}
@@ -437,7 +437,7 @@ SC.cover=(t,d,T)=>{const c=pop(T,219,0,2),call=pop(T,220,0,1);
 SC.repent=(t,d,T)=>{const dawn=pop(T,227,0,6),words=pop(T,225,0,1.5),dua=pop(T,232,0,1.5),low=pop(T,235,0,1.5);
  let s=bgR('night')+`<rect x="-900" y="-700" width="3800" height="2600" fill="url(#dawn)" opacity="${.9*dawn}"/>`+stars(120,t,-3,21).replace(/opacity="/g,'opacity="0.')+glow(960,980,520*dawn+60,.7*dawn)+rays(960,1000,16,1800,t,2.2,.5*dawn)+`<path d="M-300,1100 Q500,960 960,990 T2200,970 L2200,1300 L-300,1300Z" fill="#120a08"/>`;
  for(let i=0;i<60;i++){const ph=((t*.3+i*.093)%1);s+=`<circle cx="${960+Math.sin(i*3)*260*(1-ph*.6)}" cy="${-20+ph*880}" r="${3+(i%3)*1.5}" fill="#ffe7a0" opacity="${words*(1-ph)*.9}"/>`}
- s+=hum(960,1000+low*18,1.8,dua>.4?'raise':'kneel','#07070f');
+ s+=hum(960,1000+low*18,1.8,dua>.4?'raise':'kneel','#fff');
  for(let i=0;i<14;i++){const ph=((t*.5+i*.07)%1);s+=`<circle cx="${985+Math.sin(i)*6}" cy="${760+ph*230}" r="4" fill="#cfeaff" opacity="${dua*(1-ph)}"/>`}
  let o=cam(camT(t,d,'in',1,1),s)+REF(T,224,'AL-BAQARAH · 2:37',4.5,120)+REF(T,232,'AL-A\'RAF · 7:23',5,120);
  if(T>A(226))o+=lb(960,220,'HE ACCEPTED HIS REPENTANCE',50,'#fff',pop(T,226,0,.8)*(T<A(228)?1:0));
@@ -447,7 +447,7 @@ SC.repent=(t,d,T)=>{const dawn=pop(T,227,0,6),words=pop(T,225,0,1.5),dua=pop(T,2
  if(T>A(235))o+=lb(960,230,'ONLY AN ADMISSION',64,'#ffe7a0',pop(T,235,0,.8),8);
  return o};
 SC.chosen=(t,d,T)=>{const b=pop(T,236,0,1.5);
- let s=bgR('gold2')+glow(960,540,900*b+100,.95)+`<circle cx="960" cy="540" r="${160+300*b}" fill="#fff8e0" opacity="${.5*b}"/>`+rays(960,560,28,2000,t,6.2,.55)+rosette(960,540,420,t*4,.25)+`<path d="M-300,1100 Q500,960 960,990 T2200,970 L2200,1300 L-300,1300Z" fill="#1a1008"/>`+hum(960,1010,2.0,'raise','#07070f')+orbs(60,t,100,1800,100,1000,'#fff',1.3);
+ let s=bgR('gold2')+glow(960,540,900*b+100,.95)+`<circle cx="960" cy="540" r="${160+300*b}" fill="#fff8e0" opacity="${.5*b}"/>`+rays(960,560,28,2000,t,6.2,.55)+rosette(960,540,420,t*4,.25)+`<path d="M-300,1100 Q500,960 960,990 T2200,970 L2200,1300 L-300,1300Z" fill="#1a1008"/>`+hum(960,1010,2.0,'raise','#fff')+orbs(60,t,100,1800,100,1000,'#fff',1.3);
  let o=cam(camT(t,d,'out',1.15,1),s)+REF(T,236,'TA-HA · 20:122',5,120);
  [['CHOSEN',237,.0],['FORGIVEN',237,.4],['GUIDED',238,.2]].forEach(([tx,i,f],k)=>{o+=lb(500+k*460,300,tx,60,'#fff',fr(T,i,f,.6),8)});
  if(T>A(239))o+=lb(960,960,'MISTAKE IN VERSE 121 · CHOICE IN VERSE 122',44,'#fff',pop(T,239,0,.8));
@@ -457,7 +457,7 @@ SC.descend=(t,d,T)=>{const p=cl(t/d),fallp=cl((T-A(241))/(ST[243]-ST[241]+6));
  let s=bgR('dawn2')+stars(100,t,0,23).replace(/opacity="/g,'opacity="0.')+glow(960,200,400,.5);
  for(let L=0;L<3;L++)for(let k=0;k<6;k++){const y=((k*260-(t*(80+L*90))%1560)+1560)%1560-200;s+=`<g opacity="${.5+L*.15}">${ic('cloud',(k*377+L*130)%2000,y,3+L,L?'#e8d8ff':'#8070a8')}</g>`}
  for(let i=0;i<14;i++){const x=rnd(i)*1900,y=((t*(300+rnd(i+1)*300)+rnd(i+3)*1200)%1400)-200;s+=`<line x1="${x}" y1="${y}" x2="${x-40}" y2="${y-160}" stroke="#fff3c8" stroke-width="3" opacity=".6"/>`}
- const land=sm((p-.55)/.4);s+=`<g transform="translate(0,${(1-land)*700})">${mount(760,240,'#6c4a6e',3,0)}${dune(860,70,'#c98f58',0,1,t,5)}${dune(960,90,'#7a4a2a',420,7,t,14)}${hum(900,1060,1.0,'walk','#07070f')}${hum(1010,1060,.95,'walk','#07070f',-1)}</g>`;
+ const land=sm((p-.55)/.4);s+=`<g transform="translate(0,${(1-land)*700})">${mount(760,240,'#6c4a6e',3,0)}${dune(860,70,'#c98f58',0,1,t,5)}${dune(960,90,'#7a4a2a',420,7,t,14)}${hum(900,1060,1.0,'walk','#fff')}${hum(1010,1060,.95,'walk','#fff',-1)}</g>`;
  let o=cam(camT(t,d,'dut',1.05,1),s)+REF(T,242,'AL-BAQARAH · 2:36 · AL-A\'RAF · 7:24',5,120);
  if(T>A(243))o+=lb(960,260,'A PLACE TO SETTLE · PROVISION FOR A TIME',44,'#fff',pop(T,243,0,.8)*(T<A(245)?1:0));
  [[245,.1,'sun','LIVE'],[245,.55,'mount','DIE'],[246,.2,'star','RAISED']].forEach(([i,f,k,tx],j)=>{const a=fr(T,i,f,.8)*(T<A(247)?1:0);o+=`<g opacity="${a}">${glow(520+j*440,420,130,.6)}${ic(k,520+j*440,420,1.5,'#ffe3a0')}${lb(520+j*440,560,tx,38,'#fff')}</g>`});
@@ -466,7 +466,7 @@ SC.descend=(t,d,T)=>{const p=cl(t/d),fallp=cl((T-A(241))/(ST[243]-ST[241]+6));
 SC.guide=(t,d,T)=>{const p=cl(t/d);
  let s=bgR('dawn')+glow(1300,720,300,.95)+`<circle cx="1300" cy="720" r="70" fill="#fff6d6"/>`+rays(1300,740,14,1700,t,2.6,.45)+mount(740,260,'#6c4a6e',3,p*80)+dune(850,70,'#c98f58',0,1,t,5)+dune(960,90,'#a9703f',420,7,t,12);
  s+=`<path d="M-100,1010 Q700,940 1500,1000" stroke="#ffe7a0" stroke-width="8" fill="none" opacity=".35" stroke-dasharray="22 16"/>`;
- const n=T<A(252)?1:1+Math.min(4,Math.floor((T-A(252))*1.2));for(let i=0;i<n;i++){const x=200+p*900+i*-110;s+=hum(x,1040,1-.05*i,'walk','#07070f')+glow(x+44,930,70,.9)+`<ellipse cx="${x+44}" cy="935" rx="10" ry="16" fill="#fff0b0"/>`}
+ const n=T<A(252)?1:1+Math.min(4,Math.floor((T-A(252))*1.2));for(let i=0;i<n;i++){const x=200+p*900+i*-110;s+=hum(x,1040,1-.05*i,'walk','#fff')+glow(x+44,930,70,.9)+`<ellipse cx="${x+44}" cy="935" rx="10" ry="16" fill="#fff0b0"/>`}
  let o=cam(camT(t,d,'L',1.03,1),s)+REF(T,249,'TA-HA · 20:123',5,120);
  if(T>A(250))o+=lb(960,230,'"WHOEVER FOLLOWS MY GUIDANCE WILL NOT GO ASTRAY"',44,'#fff',pop(T,250,0,.8)*(T<A(252)?1:0));
  if(T>A(252))o+=lb(960,230,'NEVER LEFT ALONE · GUIDANCE CAME ON DAY ONE',46,'#ffe7a0',pop(T,252,0,.8));
@@ -474,7 +474,7 @@ SC.guide=(t,d,T)=>{const p=cl(t/d);
 SC.sons=(t,d,T)=>{const acc=pop(T,257,0,1.5),thr=pop(T,258,0,2),calm=pop(T,261,0,1.5),dk=pop(T,262,0,2.5);
  let s=bgR('dusk')+`<rect x="-900" y="-700" width="3800" height="2600" fill="#3a0808" opacity="${.5*thr*(1-calm)}"/>`+glow(960,500,500,.6)+mount(780,200,'#4a2a4a',3,0)+gnd(940,'#2a1620',50,1,t)+rays(480,-100,6,1700,t,.8,.4*acc)+`<polygon points="400,-100 560,-100 540,900 420,900" fill="url(#ray)" opacity="${acc*.9}"/>`;
  s+=`<g><rect x="430" y="850" width="110" height="70" fill="#5a4a3a"/>${glow(485,830,110*acc+10,acc)}<ellipse cx="485" cy="835" rx="${18*acc+2}" ry="${34*acc+2}" fill="#ffe7a0"/></g><g><rect x="1380" y="850" width="110" height="70" fill="#3a3030"/></g>`;
- s+=hum(330,1010,1.15,'stand','#07070f')+hum(1560,1010,1.15+.2*thr,'stand','#07070f',-1)+hum(1290,1010,1.1,calm>.5?'bow':'stand','#07070f');
+ s+=hum(330,1010,1.15,'stand','#fff')+hum(1560,1010,1.15+.2*thr,'stand','#fff',-1)+hum(1290,1010,1.1,calm>.5?'bow':'stand','#fff');
  s+=`<rect x="-900" y="-700" width="3800" height="2600" fill="#05060f" opacity="${.5*dk}"/>`;
  let o=cam(camT(t,d,'drift',1.04,1),s)+REF(T,255,'AL-MA\'IDAH · 5:27–30',5,120);
  if(T>A(257))o+=lb(960,260,'ONE ACCEPTED · ONE NOT',50,'#fff',acc*(T<A(259)?1:0),6);
@@ -488,9 +488,9 @@ SC.reflect=(t,d,T)=>{let s=bgR('space')+stars(100,t,-3,25)+glow(960,-40,520,.9)+
  for(let i=0;i<11;i++){const x=200+i*152,k=cl((T-A(274)-i*.28)/.9),fallT=sm((T-A(271)-i*.2)/1.0),pose=(T>A(271)&&T<A(274)+i*.28+.5)?(i%2?'bow':'kneel'):'stand';s+=ang(x,640,.5,t,i)}
  s+=`<path d="M-300,1100 Q500,900 960,940 T2200,920 L2200,1300 L-300,1300Z" fill="#0a0a14"/>`;
  const big=pop(T,273,0,1.5);
- if(T<A(273))for(let i=0;i<11;i++)s+=hum(200+i*152,1030,.8,T>A(274)?'stand':(T>A(271)&&i%3===0?'bow':'stand'),'#07070f');
- else s+=glow(960,800,300,.6)+hum(960,1020,1.7+.2*big,'stand','#07070f');
- if(T>A(274)){const rs=cl((T-A(274))/(ST[275]-ST[274]));for(let i=0;i<11;i++){const k=cl((rs*11-i)/2);s+=hum(200+i*152,1040-(1-k)*0,.8*(1-pop(T,274,0,.5)),'stand','#07070f')}}
+ if(T<A(273))for(let i=0;i<11;i++)s+=hum(200+i*152,1030,.8,T>A(274)?'stand':(T>A(271)&&i%3===0?'bow':'stand'),'#fff');
+ else s+=glow(960,800,300,.6)+hum(960,1020,1.7+.2*big,'stand','#fff');
+ if(T>A(274)){const rs=cl((T-A(274))/(ST[275]-ST[274]));for(let i=0;i<11;i++){const k=cl((rs*11-i)/2);s+=hum(200+i*152,1040-(1-k)*0,.8*(1-pop(T,274,0,.5)),'stand','#fff')}}
  let o=cam(camT(t,d,'out',1.05,1),s);
  if(T>A(269)&&T<A(271))o+=lb(960,200,'"WILL YOU PLACE ON EARTH ONE WHO CAUSES CORRUPTION?"',42,'#fff',pop(T,269,0,.8));
  if(T>A(270)&&T<A(271))o+=lb(960,300,'"I KNOW WHAT YOU DO NOT KNOW"',46,'#ffe7a0',pop(T,270,0,.8));
@@ -521,7 +521,7 @@ SC.comment=(t,d,T)=>{const a=pop(T,281,0,.9),b=pop(T,282,0,.9);
  return cam(camT(t,d,'in',1,.6),s)+lb(960,230,'LIKING THE ISLAMIC SERIES?',60,'#fff',a,6)+lb(960,900,'TELL US IN THE COMMENTS',50,'#ffe7a0',a)+lb(960,980,'YOUR VOICE SHAPES IT',40,'#ffd98a',b)};
 const ngt=(t,sd=30)=>bgR('night')+stars(150,t,-3,sd)+glow(1500,230,220,.35);
 SC.idris=(t,d,T)=>{let s=ngt(t,31)+mount(760,260,'#0b1236',3,0)+dune(900,60,'#14102a',0,1,t,5)+dune(990,70,'#0a0814',300,4,t,9);
- s+=hum(430,1000,1.2,'sit','#030308')+glow(430,860,90,.5)+`<ellipse cx="470" cy="880" rx="16" ry="22" fill="#ffe7a0"/>`;
+ s+=hum(430,1000,1.2,'sit','#fff')+glow(430,860,90,.5)+`<ellipse cx="470" cy="880" rx="16" ry="22" fill="#ffe7a0"/>`;
  const a=pop(T,284,0,1),b=pop(T,285,0,.9),c=pop(T,286,0,.9);
  s+=rosette(1200,420,300,t*3,.22*a)+rays(1200,-100,8,1700,t,1.0,.25);
  let o=cam(camT(t,d,'in',1,1),s)+lb(1200,430,'IDRIS',130,'#ffe7a0',a,16)+lb(1200,520,'(AS)',50,'#ffd98a',a,8)+lb(1200,600,'THE NEXT NAME',34,'#fff',pop(T,283,0,.8)*(T<A(285)?1:0),10);
@@ -534,15 +534,15 @@ SC.truth=(t,d,T)=>{const a=pop(T,288,0,1.2);
 SC.raised=(t,d,T)=>{const r=sm((T-A(291))/(ST[293]-ST[291])*1.0);
  let s=ngt(t,35)+mount(900,360,'#0b1236',2,0)+mount(960,240,'#05060f',6,0);
  s+=`<polygon points="880,${1000-r*1100} 1040,${1000-r*1100} 1100,1000 820,1000" fill="url(#ray)" opacity="${.5+.5*r}"/>`+glow(960,-40,420,r);
- s+=hum(960,860-r*820,1.0-r*.5,'raise','#030308')+glow(960,740-r*820,120,.8);
+ s+=hum(960,860-r*820,1.0-r*.5,'raise','#fff')+glow(960,740-r*820,120,.8);
  for(let i=0;i<50;i++){const ph=((t*.3+i*.02)%1);s+=`<circle cx="${960+Math.sin(i*5)*140}" cy="${1000-ph*1100}" r="${2+(i%3)}" fill="#ffe7a0" opacity="${(1-ph)*.8}"/>`}
  return cam(camT(t,d,'up',1.05,1),s)+REF(T,290,'MARYAM · 19:57',5,120)+lb(960,230,'"WE RAISED HIM TO A HIGH STATION"',54,'#fff',pop(T,291,0,.8))};
 SC.patient=(t,d,T)=>{let s=bgR('dusk')+glow(1500,700,300,.9)+`<circle cx="1500" cy="700" r="70" fill="#fff6d6"/>`+rays(1500,720,12,1700,t,2.4,.35)+mount(780,200,'#4a2a4a',3,0)+dune(900,70,'#8a4f3c',0,2,t,6)+dune(990,80,'#2a1620',300,5,t,10);
- [[560,1.1],[860,1.0],[1160,1.05]].forEach(([x,sc],i)=>s+=hum(x,1030,sc,'sit','#07070f')+`<g opacity="${pop(T,294,i*.9,.8)}">${glow(x,700,110,.6)}${ic('hour',x,700,.9,'#ffe3a0')}</g>`);
+ [[560,1.1],[860,1.0],[1160,1.05]].forEach(([x,sc],i)=>s+=hum(x,1030,sc,'sit','#fff')+`<g opacity="${pop(T,294,i*.9,.8)}">${glow(x,700,110,.6)}${ic('hour',x,700,.9,'#ffe3a0')}</g>`);
  return cam(camT(t,d,'R',1.03,1),s)+REF(T,293,'AL-ANBIYA · 21:85',5,120)+lb(560,320,'IDRIS',44,'#ffe7a0',pop(T,293,0,.7))+lb(860,320,'ISMAIL',44,'#ffe7a0',pop(T,293,.9,.7))+lb(1160,320,'DHUL-KIFL',44,'#ffe7a0',pop(T,293,1.8,.7))+lb(960,980,'ALL WERE OF THE PATIENT',52,'#fff',pop(T,294,0,.8))};
 SC.unknown=(t,d,T)=>{let s=bgR('dark')+glow(960,520,500,.2)+stars(70,t,-2,37);
  for(let k=0;k<8;k++)s+=`<ellipse cx="${(k*300+t*(14+k*3))%2300-200}" cy="${700+k*40}" rx="520" ry="70" fill="#3a3a4a" opacity=".22"/>`;
- s+=hum(960,1020,1.5,'stand','#05050a')+glow(960,760,160,.25);
+ s+=hum(960,1020,1.5,'stand','#fff')+glow(960,760,160,.25);
  const qs=[['?',560,420,'CITY'],['?',960,300,'PEOPLE'],['?',1360,420,'ERA']];
  qs.forEach(([q,x,y,tx],i)=>{s+=`<g opacity="${pop(T,297,i*.8,.8)*(T<A(298)?1:0)}">${ic('q',x,y,1.8,'#ffd98a')}${lb(x,y+120,tx,34,'#fff')}</g>`});
  let o=cam(camT(t,d,'in',1,.8),s)+lb(960,180,'THE QUR\'AN SAYS NOTHING MORE',48,'#fff',pop(T,296,0,.8)*(T<A(298)?1:0));
@@ -553,7 +553,7 @@ SC.unknown=(t,d,T)=>{let s=bgR('dark')+glow(960,520,500,.2)+stars(70,t,-2,37);
 SC.heavens=(t,d,T)=>{const p=cl(t/d);
  let s=ngt(t,41)+rays(960,1100,14,2000,t,1.8,.18);
  for(let i=0;i<7;i++){const r=200+i*120,hl=(i===3&&T>A(305)?1:0),hp=(i===6&&T>A(306)?1:0);s+=`<ellipse cx="960" cy="1060" rx="${r*1.5}" ry="${r*.9}" fill="none" stroke="${hl?'#ffe7a0':'#5a6aa0'}" stroke-width="${hl?8:3}" opacity="${hl?1:.5}"/>`+lb(960+r*1.5-40,1060-r*.9+40,String(i+1),22,'#9fb0ff',.7,0)}
- const up=sm((T-A(304))/(ST[305]-ST[304]));s+=`<polygon points="900,1100 1020,1100 990,${-100} 930,${-100}" fill="url(#ray)" opacity="${.35+.5*pop(T,304,0,1)}"/>`+hum(960,1070-up*520,.6-up*.2,'stand','#030308')+glow(960,980-up*520,80,.8);
+ const up=sm((T-A(304))/(ST[305]-ST[304]));s+=`<polygon points="900,1100 1020,1100 990,${-100} 930,${-100}" fill="url(#ray)" opacity="${.35+.5*pop(T,304,0,1)}"/>`+hum(960,1070-up*520,.6-up*.2,'stand','#fff')+glow(960,980-up*520,80,.8);
  if(T>A(306)){const g=pop(T,306,0,1.2);s+=glow(960,-20,520,g)+tree(480,260,.9,'#2a9a62',t,3)+tree(1440,260,.9,'#2a9a62',t,4)}
  let o=cam(camT(t,d,'down',1.04,1),s)+lb(960,150,'WHAT WAS THE "HIGH STATION"?',56,'#fff',pop(T,303,0,.8)*(T<A(304)?1:0));
  if(T>A(304))o+=REF(T,304,'THE NIGHT OF ISRA',5,120)+lb(960,230,'"WELCOME, PIOUS PROPHET AND PIOUS BROTHER"',44,'#fff',pop(T,304,0,.8)*(T<A(305)?1:0));
@@ -583,6 +583,6 @@ function capX(t,c){if(t<c.a||t>c.b+.4)return'';const ws=c.tx.split(' '),n=ws.len
 function renderAt(t){let k=SBT.findIndex(x=>t<x.b);if(k<0)k=SBT.length-1;const S=SBT[k],T=t;let s=S.f(t-S.a,S.b-S.a,T);
  if(k>0&&t-S.a<.6){const P=SBT[k-1];s=`<g>${P.f(t-P.a,P.b-P.a,T)}</g><g opacity="${sm((t-S.a)/.6)}">${s}</g>`}
  s=DEFS+s+`<rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>`;
- if(k<SBT.length-1||true){let any=false;CP.forEach(c=>{if(t>=c.a&&t<=c.b+.4&&!(S.n==='end')){s+=capX(t,c)}})}
+ 
  const fd=t<.5?1-t/.5:(t>DUR-.8?cl((t-(DUR-.8))/.8):0);if(fd>0)s+=`<rect width="${W}" height="${H}" fill="#000" opacity="${fd}"/>`;
  document.getElementById('root').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;return true}
