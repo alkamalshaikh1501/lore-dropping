@@ -1,7 +1,7 @@
 const cream='#fff2d3', sunGold='#f2ce81', mint='#abe0d8';
-const cinemaDefs='<defs><linearGradient id="cinemaPanel"><stop stop-color="#09151e"/><stop offset="1" stop-color="#132a35" stop-opacity=".91"/></linearGradient><radialGradient id="cinemaGlow"><stop stop-color="#fbdda0" stop-opacity=".88"/><stop offset=".29" stop-color="#d9a96e" stop-opacity=".43"/><stop offset="1" stop-color="#c28f77" stop-opacity="0"/></radialGradient></defs>';
+const cinemaDefs='<defs><linearGradient id="cinemaPanel"><stop stop-color="#09151e"/><stop offset="1" stop-color="#132a35" stop-opacity=".91"/></linearGradient><radialGradient id="seaLight"><stop stop-color="#c4f5e6" stop-opacity=".64"/><stop offset=".34" stop-color="#7cbfce" stop-opacity=".34"/><stop offset="1" stop-color="#43638b" stop-opacity="0"/></radialGradient><radialGradient id="cinemaGlow"><stop stop-color="#fbdda0" stop-opacity=".88"/><stop offset=".29" stop-color="#d9a96e" stop-opacity=".43"/><stop offset="1" stop-color="#c28f77" stop-opacity="0"/></radialGradient></defs>';
 const verses=[
-  [66.86,77.05,'MARYAM 19:56','TRUTHFULNESS',['Remember Idris in the Book.','He was a man of truth','and a prophet.'],'book'],
+  [66.86,77.05,'MARYAM 19:56','SIDDIQ  /  TRUTHFULNESS',['Remember Idris in the Book.','He was a man of truth','and a prophet.'],'book'],
   [94.4,100,'MARYAM 19:54','TRUE TO HIS PROMISE',['Remember Ismail in the Book.','He was true to his promise,','a messenger and a prophet.'],'book'],
   [100,106.75,'MARYAM 19:55','PRAYER &amp; CHARITY',['He told his family to pray','and give zakah, and was','pleasing to his Lord.'],'hall'],
   [129.75,135.2,'MARYAM 19:41','TRUTHFULNESS',['Remember Ibrahim in the Book.','He was a man of truth','and a prophet.'],'book'],
