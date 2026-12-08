@@ -37,7 +37,7 @@ jobs:
           set -eu
           final=idris-full-with-titles.mp4
           spec=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$final")
-          test "$spec" = "1920,1080,30/1,27645"
+          test "${spec%,}" = "1920,1080,30/1,27645"
           original_audio=$(ffmpeg -v error -i source.mp4 -map 0:a:0 -c copy -f hash -)
           revised_audio=$(ffmpeg -v error -i "$final" -map 0:a:0 -c copy -f hash -)
           test "$original_audio" = "$revised_audio"
