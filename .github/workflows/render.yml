@@ -1,73 +1,47 @@
-name: Render video
+name: Render episode titles
 on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Job folder name under jobs/ (e.g. arkhipov)"
+        description: Episode to revise
         required: true
       shards:
-        description: "Parallel machines (max 20)"
-        default: "20"
+        description: Prior renderer input retained for dispatch
+        required: false
 permissions:
   contents: write
 jobs:
-  plan:
+  finish:
+    if: inputs.job == 'idris_full'
     runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.m.outputs.matrix }}
-    steps:
-      - id: m
-        run: |
-          python3 - <<'PY' >> $GITHUB_OUTPUT
-          import json,os
-          n=int("${{ inputs.shards }}")
-          print("matrix="+json.dumps(list(range(n))))
-          PY
-  render:
-    needs: plan
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install renderer
+      - name: Download verified episode
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core ffmpeg
-          python3 -m venv .venv && . .venv/bin/activate
-          pip install -q playwright && playwright install --with-deps chromium
-      - name: Render shard
+          gh release download idris_full-run19 --pattern final.mp4 --output source.mp4
+          echo "6e484ff107b3616ae632378c7b26a3c650502816de60ac2d967bad849b5315c1  source.mp4" | sha256sum -c
+      - name: Render chapter titles
         run: |
-          . .venv/bin/activate
-          python3 render.py "jobs/${{ inputs.job }}" ${{ matrix.shard }} ${{ inputs.shards }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chunk-${{ matrix.shard }}
-          path: out/chunk_*.mp4
-          retention-days: 1
-  assemble:
-    needs: render
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: chunk-*
-          path: chunks
-          merge-multiple: true
-      - name: Join and mix audio
+          python3 jobs/idris_titles/titles.py
+          ffmpeg -hide_banner -loglevel warning -stats_period 15 -stats -i source.mp4 \
+            -map 0:v:0 -map 0:a:0 -vf 'ass=editorial.ass' -c:v libx264 -threads 4 \
+            -preset veryfast -crf 17 -g 30 -pix_fmt yuv420p -c:a copy \
+            -movflags +faststart idris-full-with-titles.mp4
+      - name: Verify the export
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          J="jobs/${{ inputs.job }}"
-          D=$(python3 -c "import json;print(json.load(open('$J/meta.json'))['dur'])")
-          ls chunks/chunk_*.mp4 | sort | sed "s#^#file '$PWD/#;s#\$#'#" > list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy joined.mp4
-          ffmpeg -v error -y -i joined.mp4 -i "$J/voice.mp3" -i "$J/sfx.wav" -filter_complex "[1:a]loudnorm=I=-14:TP=-1.5,apad=whole_dur=$D,asplit[v1][v2];[2:a]volume=0.55[s];[s][v2]sidechaincompress=threshold=0.04:ratio=6:attack=15:release=300[sd];[v1][sd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95,atrim=0:$D[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -t $D final.mp4
-          ls -la final.mp4
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+          set -eu
+          final=idris-full-with-titles.mp4
+          spec=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$final")
+          test "$spec" = "1920,1080,30/1,27645"
+          original_audio=$(ffmpeg -v error -i source.mp4 -map 0:a:0 -c copy -f hash -)
+          revised_audio=$(ffmpeg -v error -i "$final" -map 0:a:0 -c copy -f hash -)
+          test "$original_audio" = "$revised_audio"
+          ffmpeg -v error -xerror -threads 4 -i "$final" -f null -
+      - name: Publish the MP4
         run: |
-          TAG="${{ inputs.job }}-run${{ github.run_number }}"
-          gh release create "$TAG" final.mp4#${{ inputs.job }}.mp4 --title "$TAG" --notes "Rendered video for ${{ inputs.job }}"
+          gh release create idris-full-titles idris-full-with-titles.mp4 \
+            --target "$GITHUB_SHA" --title "Idris Alayhis Salam · The Islamic Chronicles" \
+            --notes "Full episode with animated English chapter titles and the HAZRAT IDRIS AS name reveal."
