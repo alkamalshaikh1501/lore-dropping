@@ -1,73 +1,57 @@
-name: Render video
+name: Correct Idris voice timing
 on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Job folder name under jobs/ (e.g. arkhipov)"
+        description: Episode selector
         required: true
-      shards:
-        description: "Parallel machines (max 20)"
-        default: "20"
 permissions:
   contents: write
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.m.outputs.matrix }}
-    steps:
-      - id: m
-        run: |
-          python3 - <<'PY' >> $GITHUB_OUTPUT
-          import json,os
-          n=int("${{ inputs.shards }}")
-          print("matrix="+json.dumps(list(range(n))))
-          PY
-  render:
-    needs: plan
-    runs-on: ubuntu-latest
+  sync:
+    if: inputs.job == 'idris_voice_sync'
     strategy:
-      fail-fast: true
       matrix:
-        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        include:
+          - kind: full
+            source: idris_self
+            tag: idris_self-run30
+            checksum: 8453a0f2bbf904bad69b4bd4fc0a5cbcb1763f84c441f4cb350b2149e17d66dd
+          - kind: short
+            source: idris_short
+            tag: idris_short-run31
+            checksum: e2ca7363ddcd09fb5cddeb251b298cf3727f1df67cbb7225392571caebb54f22
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install renderer
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Adjust narration and verify video packets
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core ffmpeg
-          python3 -m venv .venv && . .venv/bin/activate
-          pip install -q playwright && playwright install --with-deps chromium
-      - name: Render shard
-        run: |
-          . .venv/bin/activate
-          python3 render.py "jobs/${{ inputs.job }}" ${{ matrix.shard }} ${{ inputs.shards }}
+          kind="${{ matrix.kind }}"
+          gh release download "${{ matrix.tag }}" -p final.mp4 --output "$kind.mp4"
+          echo "${{ matrix.checksum }}  $kind.mp4" | sha256sum -c
+          ln -s "jobs/${{ matrix.source }}/voice.mp3" "$kind-voice.mp3"
+          ln -s "jobs/${{ matrix.source }}/sfx.wav" "$kind-sfx.wav"
+          python3 jobs/idris_voice_sync/sync.py "$kind"
       - uses: actions/upload-artifact@v4
         with:
-          name: chunk-${{ matrix.shard }}
-          path: out/chunk_*.mp4
-          retention-days: 1
-  assemble:
-    needs: render
+          name: idris-${{ matrix.kind }}
+          path: idris-${{ matrix.kind }}-voice-synced.mp4
+  publish:
+    needs: sync
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: chunk-*
-          path: chunks
+          pattern: idris-*
           merge-multiple: true
-      - name: Join and mix audio
+      - name: Publish corrected files
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          J="jobs/${{ inputs.job }}"
-          D=$(python3 -c "import json;print(json.load(open('$J/meta.json'))['dur'])")
-          ls chunks/chunk_*.mp4 | sort | sed "s#^#file '$PWD/#;s#\$#'#" > list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy joined.mp4
-          ffmpeg -v error -y -i joined.mp4 -i "$J/voice.mp3" -i "$J/sfx.wav" -filter_complex "[1:a]loudnorm=I=-14:TP=-1.5,apad=whole_dur=$D,asplit[v1][v2];[2:a]volume=0.55[s];[s][v2]sidechaincompress=threshold=0.04:ratio=6:attack=15:release=300[sd];[v1][sd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95,atrim=0:$D[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -t $D final.mp4
-          ls -la final.mp4
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="${{ inputs.job }}-run${{ github.run_number }}"
-          gh release create "$TAG" final.mp4#${{ inputs.job }}.mp4 --title "$TAG" --notes "Rendered video for ${{ inputs.job }}"
+          gh release create idris-claude-voice-sync idris-full-voice-synced.mp4 idris-short-voice-synced.mp4 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Idris full episode and short with synced narration" \
+            --notes "The original picture and effects timing are preserved. The narration timing was corrected against the scene cues."
