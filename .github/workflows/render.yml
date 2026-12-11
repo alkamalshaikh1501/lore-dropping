@@ -1,73 +1,84 @@
-name: Render video
+name: Render Soviet Union documentary
 on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Job folder name under jobs/ (e.g. arkhipov)"
+        description: Documentary to render
         required: true
       shards:
-        description: "Parallel machines (max 20)"
-        default: "20"
+        description: Render segments
+        default: '20'
 permissions:
   contents: write
 jobs:
   plan:
+    if: inputs.job == 'soviet_final_72'
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.m.outputs.matrix }}
+      matrix: ${{ steps.layout.outputs.matrix }}
     steps:
-      - id: m
+      - id: layout
+        env:
+          COUNT: ${{ inputs.shards }}
         run: |
-          python3 - <<'PY' >> $GITHUB_OUTPUT
-          import json,os
-          n=int("${{ inputs.shards }}")
-          print("matrix="+json.dumps(list(range(n))))
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          count = int(os.environ['COUNT'])
+          assert 1 <= count <= 20
+          print('matrix=' + json.dumps(list(range(count))))
           PY
   render:
     needs: plan
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install renderer
+      - name: Install rendering dependencies
+        working-directory: jobs/soviet_final_72
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core ffmpeg
-          python3 -m venv .venv && . .venv/bin/activate
-          pip install -q playwright && playwright install --with-deps chromium
-      - name: Render shard
+          npm install --no-audit --no-fund --no-save @resvg/resvg-js@2.6.2
+          python3 -m venv .video
+          .video/bin/pip install --disable-pip-version-check -q imageio-ffmpeg==0.6.0
+      - name: Render and encode the assigned frames
+        working-directory: jobs/soviet_final_72
+        env:
+          SHARD: ${{ matrix.shard }}
+          COUNT: ${{ inputs.shards }}
         run: |
-          . .venv/bin/activate
-          python3 render.py "jobs/${{ inputs.job }}" ${{ matrix.shard }} ${{ inputs.shards }}
+          FFMPEG=$(.video/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          FILE=$(printf 'chunk-%03d.mp4' "$SHARD")
+          node render.cjs "$SHARD" "$COUNT" "$FFMPEG" "$FILE"
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.shard }}
-          path: out/chunk_*.mp4
-          retention-days: 1
-  assemble:
+          path: jobs/soviet_final_72/chunk-*.mp4
+          compression-level: 0
+          retention-days: 2
+  publish:
     needs: render
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COUNT: ${{ inputs.shards }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: chunk-*
-          path: chunks
+          path: segments
           merge-multiple: true
-      - name: Join and mix audio
+      - name: Join the video and mix narration
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          J="jobs/${{ inputs.job }}"
-          D=$(python3 -c "import json;print(json.load(open('$J/meta.json'))['dur'])")
-          ls chunks/chunk_*.mp4 | sort | sed "s#^#file '$PWD/#;s#\$#'#" > list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy joined.mp4
-          ffmpeg -v error -y -i joined.mp4 -i "$J/voice.mp3" -i "$J/sfx.wav" -filter_complex "[1:a]loudnorm=I=-14:TP=-1.5,apad=whole_dur=$D,asplit[v1][v2];[2:a]volume=0.55[s];[s][v2]sidechaincompress=threshold=0.04:ratio=6:attack=15:release=300[sd];[v1][sd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95,atrim=0:$D[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -t $D final.mp4
-          ls -la final.mp4
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python3 -m venv .video
+          .video/bin/pip install --disable-pip-version-check -q imageio-ffmpeg==0.6.0
+          FFMPEG=$(.video/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          python3 jobs/soviet_final_72/assemble.py "$FFMPEG" "$COUNT"
+      - name: Publish documentary
         run: |
-          TAG="${{ inputs.job }}-run${{ github.run_number }}"
-          gh release create "$TAG" final.mp4#${{ inputs.job }}.mp4 --title "$TAG" --notes "Rendered video for ${{ inputs.job }}"
+          gh release create soviet-final-72-hours the-soviet-unions-final-72-hours.mp4 --target "$GITHUB_SHA" \
+            --title "The Soviet Union’s Final 72 Hours" \
+            --notes "Full 1080p documentary with original coded 2D animation and Hindi narration. Illustrated historical reconstruction. Map outlines are from Natural Earth via datasets/geo-countries and are labeled as present-day reference boundaries."
