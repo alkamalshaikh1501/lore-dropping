@@ -10,6 +10,7 @@ on:
         default: '20'
 permissions:
   contents: write
+  actions: read
 jobs:
   plan:
     if: inputs.job == 'soviet_final_72'
@@ -25,7 +26,7 @@ jobs:
           import json, os
           count = int(os.environ['COUNT'])
           assert 1 <= count <= 20
-          print('matrix=' + json.dumps(list(range(count))))
+          print('matrix=' + json.dumps([1]))
           PY
   render:
     needs: plan
@@ -71,6 +72,15 @@ jobs:
           pattern: chunk-*
           path: segments
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: verified-segments
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: '48744736893'
+      - name: Restore the other 19 verified segments
+        run: cp --no-clobber verified-segments/chunk-*.mp4 segments/
       - name: Join the video and mix narration
         run: |
           python3 -m venv .video
@@ -79,6 +89,6 @@ jobs:
           python3 jobs/soviet_final_72/assemble.py "$FFMPEG" "$COUNT"
       - name: Publish documentary
         run: |
-          gh release create soviet-final-72-hours the-soviet-unions-final-72-hours.mp4 --target "$GITHUB_SHA" \
+          gh release create soviet-final-72-hours-final the-soviet-unions-final-72-hours.mp4 --target "$GITHUB_SHA" \
             --title "The Soviet Union’s Final 72 Hours" \
             --notes "Full 1080p documentary with original coded 2D animation and Hindi narration. Illustrated historical reconstruction. Map outlines are from Natural Earth via datasets/geo-countries and are labeled as present-day reference boundaries."

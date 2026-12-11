@@ -78,7 +78,8 @@ function meeting(t,c){
  }
  const sceneWho=c.who||'both';
  s+=r(674,75,648,407,'url(#window)','stroke="#7e7063" stroke-width="12"')+
-     dot(946,225,252,'url(#lamp)',.53)+flag(382,287,.8,'ussr',t)+flag(1502,287,.8,'russia',t);
+     dot(946,225,252,'url(#lamp)',.53);
+ if(sceneWho!=='us') s+=flag(382,287,.8,'ussr',t)+flag(1502,287,.8,'russia',t);
  if(sceneWho==='us'){
    s+=flag(746,391,1.12,'india',t)+flag(1180,391,1.12,'ussr',t)+
       p('M264 831L1463 753 1840 984H82Z','url(#table)')+
