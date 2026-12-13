@@ -296,7 +296,7 @@ V.j=(T,a,b)=>{const t=T-a,k=cl(t/(b-a));let s=GD+bgV('sEmb')+`<rect x="-100" y="
  // looming shadow
  const g=eo((T-51.3)/3);s+=`<path d="M0,1920 L${340},${1920-1100*g} L${740},${1920-1100*g} L1080,1920Z" fill="#000" opacity="${.35*g}"/>`;
  const lx=[420,540,660];let L='';for(let i=0;i<3;i++){const o=P(T,tt[i],.4);if(o>.01)L+=`<text x="${lx[i]}" y="${1555}" font-size="32" text-anchor="middle" fill="#ffd98a" opacity="${o}" style="${FS};font-weight:900;letter-spacing:3px">${nm[i]}</text>`}
- return camV({z:1.04+.25*k,x:0,y:-10-90*k,r:0},s)+L};
+ return camV({z:1.04+.25*k,x:0,y:-10-90*k,r:0},s)};
 // S11 walking away
 V.k=(T,a,b)=>{const t=T-a;let s=GD+bgV('sDawn')+ggl(540,980,900,.9)+hills(1050,'#6a5a6a',100,2,0)+hills(1180,'#3a2e3e',90,4,0)+`<rect x="-100" y="1380" width="1300" height="700" fill="#241a22"/>`;
  for(let i=0;i<3;i++)s+=fig(470+i*70,1400-t*20+i*10,.9-.1*t,{p:'walk',t:t+i,col:'#050308'});
@@ -305,11 +305,19 @@ V.k=(T,a,b)=>{const t=T-a;let s=GD+bgV('sDawn')+ggl(540,980,900,.9)+hills(1050,'
 // S12 end
 V.l=(T,a,b)=>{const t=T-a,e=P(T,a+.2,.6),ee=P(T,a+1.2,.6);let s=GD+bgV('sTeal')+ggl(540,900,900,.45,'tg')+rays(540,-100,12,2300,t,2.2,.2)+dust(t,50,2,'#bfffff',1);
  return camV({z:1+.03*cl(t/(b-a)),x:0,y:0,r:0},s)+tx(540,640,'PART 2',112,'#fff',e,10)+tx(540,740,'COMING NEXT',44,'#9ff5ff',e,10)+`<image href="logo.png" x="410" y="980" width="260" height="260" opacity="${ee}"/>`+tx(540,1360,'LORE DROPPING',60,'#fff',ee,10)};
+
+const ovl=T=>{const fade=(a,b)=>Math.min(sm((T-a)/.3),1-sm((T-b+.3)/.3));let o='';
+ const full=(img,a,b,z0,z1,fx0,fy0,fx1,fy1)=>{if(T<a||T>=b)return '';const k=cl((T-a)/(b-a)),e=eo(k),z=z0+(z1-z0)*e,fx=fx0+(fx1-fx0)*e,fy=fy0+(fy1-fy0)*e;return `<g opacity="${fade(a,b)}">${camV({z,x:fx,y:fy,r:0},`<image href="${img}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="none"/>`)}<rect width="1080" height="1920" fill="#2a1408" opacity=".12"/></g>`};
+ o+=full('ymir.jpg',6.0,9.22,1.02,1.3,0,0,0,-330);
+ o+=full('king.jpg',14.68,16.54,1.02,1.28,0,60,-60,-120);
+ o+=full('ymir.jpg',32.2,36.19,1.25,1.0,0,-330,0,0);
+ if(T>=53.0&&T<55.4){const P3=[['maria.jpg','MARIA',53.0,200],['rose.jpg','ROSE',53.7,110],['sina.jpg','SINA',54.6,200]];const g=fade(53.0,55.4);o+=`<g opacity="${g}"><rect width="1080" height="1920" fill="#000" opacity=".55"/>`;P3.forEach(([im,nm,t0,x0],i)=>{const e=eo((T-t0)/.5);if(e<=0)return;const x=30+i*350;o+=`<g opacity="${e}" transform="translate(0,${(1-e)*60})"><svg x="${x}" y="330" width="320" height="1100" viewBox="${x0} 0 367 1344" overflow="hidden"><image href="${im}" x="0" y="0" width="756" height="1344"/></svg><rect x="${x}" y="330" width="320" height="1100" fill="none" stroke="#ffd98a" stroke-width="4"/><text x="${x+160}" y="1500" font-size="54" text-anchor="middle" fill="#fff" style="${FS};font-weight:900;letter-spacing:4px;paint-order:stroke;stroke:#000;stroke-width:8px">${nm}</text></g>`});o+='</g>'}
+ return o};
 const SB=[[0,'a'],[4.42,'b'],[9.22,'c'],[14.68,'d'],[19.49,'e'],[24.45,'f'],[31.34,'g'],[38.38,'h'],[43.66,'i'],[50.31,'j'],[58.37,'k'],[60.57,'l']];
 const SBT=SB.map(([a,n],k)=>({a,b:k+1<SB.length?SB[k+1][0]:DUR,n,f:V[n]}));
 function renderAt(t){let k=SBT.findIndex(x=>t<x.b);if(k<0)k=SBT.length-1;const S=SBT[k];let s=S.f(t,S.a,S.b);
  if(k>0&&t-S.a<.35){const P_=SBT[k-1];s=`<g>${P_.f(t,P_.a,P_.b)}</g><g opacity="${sm((t-S.a)/.35)}">${s}</g>`}
- s=DEFS+s+`<rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>`;
+ s=DEFS+s+ovl(t)+`<rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>`;
  if(t<DUR-3.2){s+=lab(t)}
  const fd=t<.25?1-t/.25:(t>DUR-.6?cl((t-(DUR-.6))/.6):0);if(fd>0)s+=`<rect width="${W}" height="${H}" fill="#000" opacity="${fd}"/>`;
  document.getElementById('root').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;return true}
