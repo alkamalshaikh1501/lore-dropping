@@ -11,4 +11,6 @@ Use the production CLI to validate the shot plan and reject gaps, unmapped beats
 
 ## Illustrated production revision
 
-Mark Surah references for a full-screen scripture plate, source and verify exact Arabic separately, and hold the composition long enough to read. Cut off any depiction of an event before its first spoken mention. For Islamic episodes, keep physical Qur’ans and simulated scripture books out of the picture. Mark any prophet appearance as a faceless silhouette in the timecoded plan.
+Mark Surah references for a full-screen scripture plate, source and verify exact Arabic separately, and hold the composition long enough to read. Cut off any depiction of an event before its first spoken mention. For Islamic episodes, keep physical Qur’ans and simulated scripture books out of the picture. Set `prophet_depiction: false` on every Islamic shot. Exclude all physical forms, silhouettes, shadows, and glowing figures.
+
+Time-code actions within a shot as well as its cuts. Feed animation triggers and sound cues the same clock. Validate the original narration cue before each reveal.
