@@ -7,7 +7,7 @@ Start from the dialogue beat and research its terrain, date, building materials 
 
 Use Blender Python with procedural geometry, shaders, camera rigs and keyed animation. Bake weather/water/fire where relevant; cache the simulation and benchmark the densest shot at its intended delivery rate. Design aerial moves, orbital paths, low tracking, macro focus and practical lens choices from editorial intent. Avoid unmotivated movements and decorative effects. Use d3-geo for geographic projections and deck.gl for separate map layers; verify projection, territorial uncertainty and historical borders.
 
-For Islamic episodes follow AGENTS.md. Never depict prophets. Historical or symbolic illustrative sets must not imply documented locations or events.
+For Islamic episodes follow AGENTS.md. Use a stylized, faceless silhouette for a prophet when the narration requires their appearance. Keep the approved outline consistent. Historical or symbolic illustrative sets must not imply documented locations or events.
 
 ## Illustrated production revision
 

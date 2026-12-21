@@ -11,4 +11,4 @@ Use the production CLI to validate the shot plan and reject gaps, unmapped beats
 
 ## Illustrated production revision
 
-Mark Surah references for a full-screen scripture plate, source and verify exact Arabic separately, and hold the composition long enough to read. Cut off any depiction of an event before its first spoken mention. For Islamic episodes, physical Qur'ans, simulated scripture books, turning pages and all physical or identifiable prophet forms are excluded.
+Mark Surah references for a full-screen scripture plate, source and verify exact Arabic separately, and hold the composition long enough to read. Cut off any depiction of an event before its first spoken mention. For Islamic episodes, keep physical Qur’ans and simulated scripture books out of the picture. Mark any prophet appearance as a faceless silhouette in the timecoded plan.

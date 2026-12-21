@@ -40,7 +40,8 @@ def validate(plan):
         for reveal in shot.get("reveals",[]):
             assert reveal["first_frame"]>=reveal["spoken_frame"],(i,"premature event",reveal["name"])
         if plan.get("islamic"):
-            assert shot["prophet_depiction"] is False,(i,"Prophet depiction")
+            depiction=shot["prophet_depiction"]
+            assert depiction is False or depiction=="faceless_silhouette",(i,"Use a faceless silhouette for a prophet appearance")
         cursor=shot["end_frame"]
     assert cursor==plan["frames"]
     return cursor
