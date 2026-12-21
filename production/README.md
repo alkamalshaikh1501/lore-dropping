@@ -21,4 +21,6 @@ Use Python 3.12, Blender 4.3+, FFmpeg with libass/libx264, Noto Naskh Arabic and
 
 `blender -b --python demo.py -- SCRATCH eevee` generates the verified scene layout. `workbench` provides a software-render fallback when GPU rendering is impractical. The Nuh opening uses the first 20 seconds of the supplied Part 1, with camera markers at the actual narration beats. The illustrator's archive and settlement are symbolic, with no depiction of a prophet. Use `finish-demo.sh SCRATCH` after rendering all 600 numbered PNGs from frame 1 at 30 FPS into `SCRATCH/final-frames` and obtaining the approved audio and 19:57 verse payload. Expected inputs are `audio-0.wav` and `maryam57.json` from the AlQuran Cloud Uthmani edition. Open `demo_finish.py` for the cue plan. Raw narration and render outputs are excluded from Git.
 
+Run `bash render-demo.sh SCRATCH ORIGINAL_PART_1_AUDIO VERIFIED_19_57_JSON` for the standalone Workbench demo path with editorial set dressing. The separate media utility environment uses `requirements-media.txt`.
+
 Frame dimensions are picked per shot budget. Use 3840×2160 or 2160×3840 only when the target composition and reference render are verified. Reframe vertical output independently. Keep a deterministic seed, source timestamps, speech review notes and render receipts for revision.
