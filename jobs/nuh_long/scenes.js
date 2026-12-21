@@ -275,11 +275,14 @@ const pillars=(x,y,s,n,op=1)=>`<g opacity="${op}" transform="translate(${x},${y}
 const clip5=()=>'';
 const CAM=(t,d,k,z0=1,a=1)=>camT(t,d,k,z0,a);
 const SCN={};
+const call=(x,y,dir,t,n=3)=>[...Array(n)].map((_,i)=>{const p=((t*.8+i/n)%1);return `<path d="M${x+dir*(80+p*340)},${y-70-p*40} q${dir*34},${70+p*40} 0,${140+p*80}" stroke="#ffe3a0" stroke-width="5" fill="none" opacity="${(1-p)*.9}"/>`}).join('');
+const earH=(x,y,s,fl)=>{y=gy(y);return `<g transform="translate(${x},${y}) scale(${s*fl},${s})" stroke-linecap="round" fill="none"><path d="M14,-118 L-4,-170" stroke="#000" stroke-width="18" opacity=".55"/><path d="M14,-118 L-4,-170" stroke="#fff" stroke-width="10"/><circle cx="-6" cy="-174" r="9" fill="#fff" stroke="none"/></g>`};
+const crown=(x,y,s,fl)=>{y=gy(y);return `<g transform="translate(${x},${y}) scale(${s*fl},${s})"><path d="M-14,-200 l6,-24 l10,16 l10,-16 l6,24Z" fill="#e6c25a"/></g>`};
 const sp=(x,y,s,sz=40,col='#ffd98a')=>glow(x,y,s,.5)+`<circle cx="${x}" cy="${y}" r="${sz*.2}" fill="${col}"/>`;
 // ------ generic building blocks ------
 const crowdW=(n,y,sc,seed,t,fl,op=1,sp=0,x0=-100,x1=2100)=>{let s='';for(let i=0;i<n;i++){const x=x0+((i*((x1-x0)/n)+rnd(i+seed)*70+t*sp*(i%2?1:.7))%(x1-x0));s+=Wh(x,y+rnd(i+seed+4)*18,sc*(.88+.22*rnd(i+seed+2)),i%3?'stand':'walk',fl*(i%5===0?-1:1),op)}return s};
 const sunMoon=(t,cx,cy,r,ph)=>{const a=ph*2*PI;return glow(cx+Math.cos(a)*r,cy-Math.sin(a)*r*.7,200,.6)+`<circle cx="${cx+Math.cos(a)*r}" cy="${cy-Math.sin(a)*r*.7}" r="46" fill="#fff0c0"/>`+glow(cx-Math.cos(a)*r,cy+Math.sin(a)*r*.7,160,.35)+`<circle cx="${cx-Math.cos(a)*r}" cy="${cy+Math.sin(a)*r*.7}" r="34" fill="#dfe8ff"/>`};
-const cloakHead=(x,y,s)=>`<path d="M${x-26*s},${y-168*s} Q${x},${y-214*s} ${x+30*s},${y-166*s} L${x+34*s},${y-136*s} L${x-30*s},${y-136*s}Z" fill="#cfc6b8" opacity=".9"/>`;
+const cloakHead=(x,y0,s)=>{const y=gy(y0);return `<path d="M${x-26*s},${y-168*s} Q${x},${y-214*s} ${x+30*s},${y-166*s} L${x+34*s},${y-136*s} L${x-30*s},${y-136*s}Z" fill="#cfc6b8" opacity=".9"/>`};
 const hl=(op,x,y,w,h)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="url(#gold)" opacity="${op}"/>`;
 // =============== SCENES (keyed by name) ===============
 SCN.recap=(t,d,T)=>{let s=bgR('space')+stars(160,t,-4,3)+rosette(960,480,380,t*4,.22)+rosette(960,480,600,-t*3,.12)+rays(960,-100,12,1900,t,2.0,.34)+orbs(24,t,200,1700,100,1000,'#fff3c8',.9);
@@ -309,9 +312,12 @@ SCN.stormTease=(t,d,T)=>{let s=stormSky(t)+sea(t,880,34,'#0a1840',1,1.2)+sea(t,9
  const w=A(T,10,0,3);s+=`<g transform="translate(${900},${900-w*420}) scale(${1+w*.6})"><path d="M-500,420 Q-420,-80 -120,-80 Q80,-120 140,0 Q260,-40 380,420Z" fill="#1f4f9a" opacity=".9"/></g>`;
  s+=bolt(1300,2,t)+rain(t,120,.5)+crowdW(10,1000,.7,4,t,1,.9,0,100,900)+NUH(1500,1000,1.2,'stand',-1,t);
  return cam(CAM(t,d,'dut',1.05,1),s)};
-SCN.title=(t,d,T)=>{let s=bgR('space')+stars(150,t,-3,12)+rosette(960,500,420,t*3,.28)+rosette(960,500,640,-t*2,.14)+rays(960,-100,12,1900,t,1.9,.36)+orbs(30,t,200,1700,100,1000,'#fff3c8',.9);
- s+=`<g opacity="${eo(t/1.2)}">${rosette(960,470,170,t*8,.6)}</g>`+ttl(t,.6,99,'THE ISLAMIC CHRONICLES',500,80,'#ffe0a0',10)+ttl(t,1.6,99,'STORIES OF THE PROPHETS',600,38,'#ffffff',9,FS);
- return cam(CAM(t,d,'in',1,.7),s)};
+SCN.title=(t,d,T)=>{let s=earth(t,'dusk',{seed:7,sx:1520,sy:300,px:t*20})+rosette(960,330,300,t*4,.2)+rays(960,-100,12,1800,t,2.2,.3)+orbs(26,t,100,1800,60,900,'#ffe3a0',.9);
+ s+=`<circle cx="1500" cy="250" r="86" fill="#fff0c0"/><circle cx="1535" cy="232" r="78" fill="#c8668a" opacity=".92"/>`+glow(1500,250,260,.5);
+ for(let i=0;i<8;i++){const x=((i*270+t*95)%2400)-240;s+=Wh(x,1000,1.25,'walk',1)+`<path d="M${x+52},${gy(1000)-136} L${x+68},${gy(1000)}" stroke="#fff" stroke-width="8"/>`}
+ s+=`<rect width="1920" height="1080" fill="#fff4d0" opacity="${Math.max(0,1-t/.9)}"/>`;
+ s+=lb(960,300,'LORE DROPPING PRESENTS',34,'#fff3d0',eo((t-.4)/.8),12)+ttl(t,.9,99,'THE ISLAMIC CHRONICLES',470,84,'#ffe0a0',10)+ttl(t,2.2,99,'STORIES OF THE PROPHETS',580,40,'#ffffff',10,FS);
+ return cam(CAM(t,d,'in',1.02,.9),s)};
 SCN.sources=(t,d,T)=>{let s=bgR('space')+stars(100,t,-3,21)+rays(960,-100,12,1800,t,2,.3)+rosette(960,520,380,t*3,.16);
  const q=A(T,14,0,.9),h=A(T,15,0,.9),u=A(T,16,0,.9);
  s+=`<g opacity="${q*FO(T,15,0)}">${book(960,560,1.4+.1*Math.sin(t))}</g>`;
@@ -375,16 +381,16 @@ SCN.twoThings=(t,d,T)=>{let s=bgR('space')+stars(110,t,-3,27)+rosette(960,520,43
  s+=REF(T,46,'AL-ISRA · 17:3',4.5)+Wh(960,1000,1,'stand',1,.5);
  return cam(CAM(t,d,'drift',1.03,1),s)};
 SCN.dawat1=(t,d,T)=>{let s=earth(t,'dusk',{sx:1500,sy:600,seed:31,px:0});
- s+=`<path d="M300,1000 Q560,800 760,790 Q940,800 1120,1000Z" fill="#2a2030"/>`+NUH(740,800,1.5,'raise',1,t)+crowdW(16,1030,.85,7,t,-1,1,0,1000,2000);
+ s+=`<path d="M300,1000 Q560,800 760,790 Q940,800 1120,1000Z" fill="#2a2030"/>`+NUH(740,800,1.5,'raise',1,t)+call(820,700,1,t)+crowdW(16,1030,.85,7,t,-1,1,0,1000,2000);
  s+=houses(930,t,'#2b2030')+REF(T,48,'SURAH NUH · 71',4.2);
  return cam(CAM(t,d,'R',1.06,1),s)};
 SCN.nightday=(t,d,T)=>{const ph=(T-ST[50])/6;let s=bgR(sm((Math.sin(ph*PI*2)+1)/2)>.5?'dawn2':'night')+stars(120,t,-3,5)+sunMoon(t,960,700,720,ph);
  s+=mount(740,260,'#16204a',2,0)+dune(900,50,'#0b1230',0,3,t,6)+`<rect x="-900" y="960" width="3800" height="500" fill="#05060f"/>`;
- s+=NUH(640,975,1.6,'raise',1,t)+crowdW(10,1010,.8,9,t,-1,.9,0,1000,1900);
+ s+=NUH(640,975,1.6,'raise',1,t)+call(740,700,1,t)+crowdW(10,1010,.8,9,t,-1,.9,0,1000,1900);
  s+=REF(T,50,'NUH · 71:5',4.5);
  return cam(CAM(t,d,'out',1.2,1),s)};
 SCN.fingers=(t,d,T)=>{let s=earth(t,'dusk',{sx:300,sy:640,seed:33,px:t*10});
- let c='';for(let i=0;i<9;i++){const x=900+i*120+Math.sin(t*.8+i)*5,y=990+(i%3)*20;c+=Wh(x,y,1+.1*(i%2),'stand',-1)+cloakHead(x,y,1)}
+ let c='';for(let i=0;i<9;i++){const x=900+i*120+Math.sin(t*.8+i)*5,y=990+(i%3)*20;c+=Wh(x,y,1+.1*(i%2),'stand',-1)+(i%3?earH(x,y,1+.1*(i%2),-1):cloakHead(x,y,1))}
  s+=c+NUH(420,1000,1.4,'raise',1,t)+glow(420,820,360,.35);
  const w=A(T,53,0,1.2);s+=`<g opacity="${w}"><rect x="0" y="0" width="1920" height="1080" fill="#0a0f2a" opacity=".35"/>`+Wh(1500,985,1.1,'stand',1)+Wh(1650,990,.9,'sit',-1)+`<circle cx="1575" cy="760" r="120" fill="url(#gold)" opacity=".4"/></g>`;
  s+=REF(T,52,'NUH · 71:7',4.5)+lbl(T,53,1580,240,'KHULKE · CHUPKE',44,'#ffd98a',4.5,6);
@@ -392,7 +398,7 @@ SCN.fingers=(t,d,T)=>{let s=earth(t,'dusk',{sx:300,sy:640,seed:33,px:t*10});
 SCN.everyway=(t,d,T)=>{const ph=(T-ST[54])/3.5;let s=bgR('dawn2')+stars(100,t,-3,5)+sunMoon(t,960,760,760,ph);
  s+=mount(780,240,'#16204a',3,0)+`<rect x="-900" y="980" width="3800" height="500" fill="#05060f"/>`+NUH(960,990,1.7,'raise',1,t)+glow(960,800,420,.3);
  return cam(CAM(t,d,'up',1.12,1),s)};
-SCN.hope=(t,d,T)=>{let s=earth(t,'dawn',{sx:960,sy:520,seed:37,px:0});s+=rays(960,520,16,1700,t,2.4,.4)+NUH(960,1000,1.7,'stand',1,t)+crowdW(8,1040,.8,5,t,1,.8,0,0,1900);
+SCN.hope=(t,d,T)=>{let s=earth(t,'dawn',{sx:960,sy:520,seed:37,px:0});s+=rays(960,520,16,1700,t,2.4,.4)+NUH(960,1000,1.7,'stand',1,t)+[0,1,2,3,4,5].map(i=>Wh(260+i*220+(i>2?560:0),1030,1.1,'kneel',i>2?-1:1)).join('')+call(1060,720,1,t);
  s+=REF(T,58,'NUH · 71:10-12',4.5)+lbl(T,57,960,190,'DAR NAHI, UMMEED BHI',54,'#fff3d0',4,6);
  return cam(CAM(t,d,'in',1.02,1.2),s)};
 SCN.rainGarden=(t,d,T)=>{const g=A(T,60,0,3);let s=stormSky(t,.5-.3*g)+`<rect x="-900" y="700" width="3800" height="700" fill="${g>.4?'#1f5f3a':'#16204a'}"/>`;
@@ -405,7 +411,7 @@ SCN.signs=(t,d,T)=>{let s=bgR('dawn2')+stars(90,t,-3,2)+rays(960,700,14,1700,t,2
  return cam(CAM(t,d,'out',1.15,1),s)};
 SCN.elites=(t,d,T)=>{let s=earth(t,'dusk',{sx:300,sy:620,seed:41,px:0});
  s+=`<rect x="1040" y="860" width="800" height="140" fill="#5b3a1f"/><rect x="1040" y="850" width="800" height="14" fill="#c9a863"/>`;
- const pt=A(T,65,0,.8);for(let i=0;i<5;i++)s+=Wh(1130+i*150,858,1.25,pt>.2&&i%2?'raise':'stand',-1);
+ const pt=A(T,65,0,.8);for(let i=0;i<5;i++)s+=Wh(1130+i*150,858,1.25,pt>.2&&i%2?'raise':'stand',-1)+crown(1130+i*150,858,1.25,-1);
  s+=crowdW(9,1030,.8,7,t,1,.9,0,100,900)+NUH(640,1000,1.4,'stand',1,t)+glow(640,860,300,.3);
  s+=REF(T,64,'HUD · 11:27',4.5);
  return cam(CAM(t,d,'L',1.05,1),s)};
@@ -415,7 +421,7 @@ SCN.truthCrowd=(t,d,T)=>{let s=earth(t,'dusk',{sx:1500,sy:600,seed:43,px:0});con
  s+=lbl(T,68,960,170,'SACH KI KASAUTI BHEED NAHI',52,'#fff3d0',5,5)+REF(T,70,'ASH-SHU\'ARA · 26:111',4.2);
  return cam(CAM(t,d,'dut',1.05,1),s)};
 SCN.reply1=(t,d,T)=>{let s=earth(t,'dawn',{sx:960,sy:520,seed:47,px:0});const a=A(T,73,0,1);
- s+=NUH(960,1000,1.7,'raise',1,t)+glow(960,820,450,.35);
+ s+=NUH(960,1000,1.7,'raise',1,t)+call(1060,720,1,t)+call(860,720,-1,t)+glow(960,820,450,.35);
  s+=`<g opacity="${a*FO(T,75,0)}" transform="translate(1480,520)">${glow(0,0,230,.5)}<circle r="68" fill="#e6c25a" stroke="#fff3c8" stroke-width="6"/>${ic('cross',0,0,3.4,'#ff6a5a',t)}</g>`;
  s+=REF(T,73,'HUD · 11:29',4.5)+lbl(T,73,1480,720,'KOI MAAL NAHI',44,'#ffd98a',4.5,5);
  return cam(CAM(t,d,'in',1.05,1.1),s)};
@@ -425,7 +431,7 @@ SCN.believers=(t,d,T)=>{let s=earth(t,'dusk',{sx:1500,sy:640,seed:49,px:0});
  s+=`<path d="M1000,700 L860,700" stroke="#ff6a5a" stroke-width="12" marker-end="none" opacity="${A(T,76)}"/>`+lbl(T,76,960,200,'AGAR MAINE UNHE NIKAL DIYA?',48,'#fff3d0',5,5);
  return cam(CAM(t,d,'R',1.07,1),s)};
 SCN.refuse=(t,d,T)=>{let s=earth(t,'dawn',{sx:960,sy:560,seed:51,px:0});
- s+=NUH(900,1000,1.7,'stand',1,t)+crowdW(9,1020,.9,12,t,-1,1,5,1100,2300)+rays(960,560,14,1700,t,2.4,.35);
+ s+=NUH(700,1000,1.7,'stand',1,t)+Wh(520,1015,1.1,'stand',1)+Wh(880,1015,1.1,'stand',-1)+Wh(420,1030,.9,'stand',1)+glow(700,800,420,.4)+[0,1,2,3,4,5].map(i=>Wh(1300+i*140+((T-ST[78])*70),1020,1,'walk',-1)+crown(1300+i*140+((T-ST[78])*70),1020,1,-1)).join('')+rays(960,560,14,1700,t,2.4,.35);
  s+=lbl(T,79,960,190,'IZZAT NAHI CHHODI',54,'#fff3d0',4,6);
  return cam(CAM(t,d,'out',1.2,1),s)};
 SCN.mock=(t,d,T)=>{let s=earth(t,'dusk',{sx:300,sy:640,seed:53,px:0});
