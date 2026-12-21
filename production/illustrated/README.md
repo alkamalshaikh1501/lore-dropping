@@ -1,0 +1,7 @@
+# Nuh (AS) illustrated opening
+
+The first 20 seconds of the supplied Part 1 voice are the edit reference. Timing distinguishes the editorial introduction and previous-episode Idris mention (0–4.78), the dedicated Maryam 19:57 card (4.78–9.26), the Adam mention over an illustrative natural valley (9.26–13.22), the first growth cluster (13.94), added settlements across generations (15.82), and the uninterrupted suspense beat (16.56–20). The landscape is an illustration, with no specific historical site asserted.
+
+The painted plates are independently composited. The code animates the card light and particles, layered cloud light, water ripples, vegetation, fabric, birds and ordinary villagers' movement. The land stays registered while clusters develop. Scripture lettering comes from the verified Uthmani verse payload and is typeset by libass.
+
+Run `bash render.sh ASSETS ORIGINAL_PART_ONE.wav` with Pillow, NumPy, SciPy, OpenCV, FFmpeg with libass and libx264, Noto Naskh Arabic and DejaVu. ASSETS holds four painted source plates named `series.png`, `surah.png`, `early.png`, `valley.png`, the Quran source record `maryam57.json` (AlQuran Cloud quran-uthmani 19:57), and the supplied `layout.json`. The compositor and mask points are specific to the approved art. Adapt the plate and mask pairing together on another film. Run `python check.py ASSETS ORIGINAL_PART_ONE.wav REVIEW.jpg` before release and inspect the review frames.

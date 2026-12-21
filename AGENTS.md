@@ -21,3 +21,12 @@ Do not depict prophets in any physical form, including silhouettes, bodies, iden
 Use the local Blender/FFmpeg/faster-whisper path as the standard and test it after provisioning. Use Remotion/Three only for validated composition templates. Keep optional importers and analysis tools isolated from the render runtime. Keep assets, model caches, secrets and generated media outside Git. Compose 16:9 and 9:16 separately. Prefer 4K at 30 or 60 FPS when a representative shot benchmarks within render budget. Record measured output format, render compromises, reviewer status and the verified download.
 
 Use the scoped skills under this directory. A technically valid encode does not prove visual relevance.
+
+## Illustrated documentary art direction
+
+- The image must communicate the clause playing at that instant. Hold and develop the same location when the subject continues. Build meaningful changes in the environment instead of inserting unrelated corridors, archive furniture, scenic filler or premature events.
+- Choose hand-painted 2D, layered 2.5D, 3D or a hybrid after inspecting the look. Use a rich per-scene color script, clear value hierarchy, distinctive architecture, and intentional foreground, middle ground and background. Let repeated objects vary in form, material, scale and placement.
+- Give inhabited scenes meaningful ordinary activity. Animate locally relevant water, clouds, birds, fabrics, foliage, shadows, light and movement independently of the camera. Show marked change over time when the narration describes growth. Keep historic inference clearly illustrative.
+- Islamic episodes must never show a physical Qur’an or any simulation of one, including open or turning pages, even as an ambient object or transition. Never depict a prophet in any physical or identifiable form, including reflective, shadow or luminous representations.
+- For spoken Surah references use a dedicated full-screen readable card. Typeset independently verified Arabic and English verse numbers over refined emerald, navy, ivory and gold geometry. Keep the verse prominent, with restrained motion and a hold long enough to read. Verify Arabic shaping and direction in the final encode. Do not generate the Arabic lettering with image models.
+- Inspect the actual render at the beginning, midpoint and end of every beat. Check narrative correspondence, purposeful detail, palette, motion, continuity, religious sensitivity and typography. Redesign weak shots and recheck the rendered version before release.
