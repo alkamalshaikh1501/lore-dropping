@@ -590,7 +590,7 @@ SCN.hadith=(t,d,T)=>{let s=bgR('space')+stars(110,t,-3,52)+rays(960,-100,12,1800
  s+=scroll(960,540,1.6)+REF(T,197,'MUSNAD AHMAD · 7101 / 6583',5,160)+lbl(T,198,960,900,'SAHIH ISNAD (AL-ARNA\'UT · DAR AL-SALAM)',38,'#7dffb0',5,4);
  return cam(CAM(t,d,'in',1,1),s)};
 SCN.deathbed=(t,d,T)=>{let s=bgR('teal2')+`<rect x="-900" y="900" width="3800" height="500" fill="#1a1410"/>`+lamp(960,540,1.3,t);
- s+=`<g opacity=".85">${Wh(960,940,1.4,'lie',1)}</g>`+Wh(520,960,1.2,'sit',1)+Wh(700,970,1,'sit',1)+Wh(1320,960,1.2,'sit',-1)+Wh(1480,970,1,'sit',-1)+glow(960,800,700,.3);
+ s+=NUH(960,945,1.5,'sit',1,t)+Wh(520,960,1.2,'sit',1)+Wh(700,970,1,'sit',1)+Wh(1320,960,1.2,'sit',-1)+Wh(1480,970,1,'sit',-1)+glow(960,800,700,.3);
  s+=lbl(T,199,960,200,'WASIYAT',64,'#ffd98a',8,10);
  return cam(CAM(t,d,'in',1.02,1.2),s)};
 SCN.twoCmd=(t,d,T)=>{let s=bgR('space')+stars(130,t,-3,53)+rosette(960,520,460,t*3,.14)+rays(960,-100,12,1800,t,2,.3);
@@ -604,7 +604,7 @@ SCN.kibr=(t,d,T)=>{let s=earth(t,'dusk',{sx:300,sy:640,seed:101,px:0});
  s+=`<g opacity="${A(T,205,0,1)*FO(T,206,0)}" transform="translate(1500,420)">${glow(0,0,180,.4)}${ic('q',0,0,2.4,'#fff3c8',t)}</g><g opacity="${A(T,206,0,.8)}" transform="translate(1500,420)">${ic('cross',0,0,2.4,'#ff6a5a',t)}</g>`;
  s+=lbl(T,207,960,170,'HAQ KO THUKRANA · LOGON KO HAQEER SAMJHNA',42,'#fff3d0',5,3);
  return cam(CAM(t,d,'dut',1.05,1),s)};
-SCN.revisit=(t,d,T)=>{let s=bgR('space')+stars(110,t,-3,48)+rosette(960,520,440,t*3,.15);
+SCN.revisit=(t,d,T)=>{let s=earth(t,'dusk',{seed:105,sx:960,sy:560,px:0})+crowdW(22,1030,.8,3,t,1,.75,3,0,1920)+haze('#2a1030',.25);
  const a=A(T,208,0,1),b=A(T,209,0,1),c=A(T,210,0,1),e=A(T,211,0,1);
  s+=`<g opacity="${a}" transform="translate(500,620)">${idol(0,200,.9,0,.3)}${lb(0,300,'SHIRK',50,'#ffd98a',1,8)}</g><g opacity="${c}" transform="translate(1420,620)">${Wh(0,200,1.5,'stand',1)}${lb(0,300,'GHAMAND',50,'#ffd98a',1,8)}</g>`;
  s+=`<g opacity="${b}" transform="translate(960,380)">${glow(0,0,240,.5)}${ic('cross',0,0,1.4,'#ff6a5a',t)}${lb(0,160,'DONO ONE CAUSE',1,'#fff',0,1)}</g>`;
@@ -612,9 +612,9 @@ SCN.revisit=(t,d,T)=>{let s=bgR('space')+stars(110,t,-3,48)+rosette(960,520,440,
  return cam(CAM(t,d,'in',1.02,1),s)};
 SCN.lessons=(t,d,T)=>{let s=earth(t,'dawn',{sx:960,sy:540,seed:103,px:0});
  const ic5=[['hour','1 · SABR',215],['q','2 · BHEED NAHI SACH',218],['inf','3 · IMAAN KA RISHTA',220],['q','4 · ILM NA HO TO RUJU',221],['tree','5 · SHIRK CHHOTE QADMON SE',222]];
- s+=NUH(960,1000,1.5,'stand',1,t)+rays(960,540,16,1700,t,2.4,.35);
+ s+=NUH(560,1000,1.5,'stand',1,t)+rays(960,540,16,1700,t,2.4,.35);
  let cur=0;ic5.forEach((x,i)=>{if(T>=ST[x[2]])cur=i});const x=ic5[cur];const a=A(T,x[2],0,.8);
- s+=`<g opacity="${a}" transform="translate(960,420)">${glow(0,0,260,.5)}${ic(x[0],0,0,3.2,'#fff3c8',t)}</g>`+lb(960,780,x[1],56,'#fff6d6',a,5);
+ s+=`<g opacity="${a}" transform="translate(1400,420)">${glow(0,0,260,.5)}${ic(x[0],0,0,3.2,'#fff3c8',t)}</g>`+lb(960,250,x[1],56,'#fff6d6',a,5);
  return cam(CAM(t,d,'out',1.15,.9),s)};
 SCN.listBack=(t,d,T)=>{const sc=sm((T-ST[227]-.2)/1.6);let s=listBG(t)+listRows2(1+2.4*sc,t,{0:A(T,224,0,.5),1:A(T,225,0,.5),2:A(T,226,0,.5)});
  s+=lbl(T,227,960,960,'ABHI TOH BOHOT KUCH BACHA HAI',44,'#ffd98a',4,6);
@@ -641,7 +641,7 @@ SCN.windQ=(t,d,T)=>{const k=sm((T-ST[236])/(ST[238]-ST[236]));let s=bgR('night')
  s+=lbl(T,238,960,980,'AGLI VIDEO: PROPHET HUD (AS)',50,'#ffd98a',4,6);
  return cam({...CAM(t,d,'in',1.04,1.3),x:Math.sin(t*14)*3*k},s)};
 SCN.comment=(t,d,T)=>{let s=bgR('space')+stars(150,t,-3,62)+rosette(960,520,480,t*3,.18)+rays(960,-100,12,1800,t,2,.3)+orbs(26,t,200,1700,100,1000,'#fff3c8',.9);
- for(let i=0;i<5;i++){const x=360+i*300,y=520+Math.sin(t*2+i)*24,a=A(T,239,i*.25,.6);s+=`<g opacity="${a}" transform="translate(${x},${y})">${glow(0,0,150,.4)}${ic('bubble',0,0,2.2,'#fff3c8',t)}</g>`}
+ for(let i=0;i<5;i++){const x=360+i*300,y=520+Math.sin(t*2+i)*24,a=A(T,239,i*.25,.6);s+=`<g opacity="${a}" transform="translate(${x},${y})">${glow(0,0,150,.4)}${ic('bubble',0,0,1.2,'#fff3c8',t)}</g>`}
  s+=lbl(T,239,960,260,'COMMENT MEIN BATAO',70,'#fff6d6',8,8)+lbl(T,240,960,860,'AGLA NABI KAUN?',60,'#ffd98a',99,8)+lbl(T,242,960,960,'ALLAH HAFIZ',50,'#fff6d6',99,10);
  return cam(CAM(t,d,'in',1,.8),s)};
 // ---- timeline (sentence index -> scene) ----
