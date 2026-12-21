@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {ThreeCanvas} from "@remotion/three";
+import {Composition} from "remotion";
+import {Vector3} from "three";
+import {Canvas} from "@react-three/fiber";
+import {PerspectiveCamera} from "@react-three/drei";
+import {EffectComposer} from "@react-three/postprocessing";
+import {geoDistance} from "d3-geo";
+import {WebMercatorViewport} from "@deck.gl/core";
+import {GeoJsonLayer} from "@deck.gl/layers";
+import gsap from "gsap";
+
+assert.equal(new Vector3(3, 4, 0).length(), 5);
+assert(Math.abs(geoDistance([0, 0], [90, 0]) - Math.PI / 2) < 1e-9);
+assert(new WebMercatorViewport({width: 640, height: 360}).project([0, 0]).every(Number.isFinite));
+assert(ThreeCanvas && Composition && Canvas && PerspectiveCamera && EffectComposer && GeoJsonLayer);
+const object = {x: 0};
+gsap.to(object, {x: 1, duration: 1, paused: true}).progress(1);
+assert.equal(object.x, 1);
+gsap.ticker.sleep();
+console.log("Verified runtime imports, geodesic, viewport projection and parameter animation");
