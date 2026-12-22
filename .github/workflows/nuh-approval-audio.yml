@@ -1,0 +1,19 @@
+name: Check narration source for Nuh approval cut
+on:
+  push:
+    branches: [nuh-first-minute-approval]
+    paths: [production/nuh-approval/audio-probe.py]
+permissions:
+  contents: read
+jobs:
+  check-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: production/nuh-approval
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install numpy scipy
+          python production/nuh-approval/audio-probe.py
