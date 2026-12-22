@@ -1,0 +1,47 @@
+name: Painted 2D Nuh approval cut
+on:
+  push:
+    branches: [nuh-first-minute-painted-2d]
+    paths: [production/nuh-painted/render-ready.json, .github/workflows/nuh-painted-2d.yml]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            production/nuh-painted
+            production/nuh-approval
+            production/illustrated
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install compositor dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-urw-base35
+          python -m pip install pillow numpy
+      - name: Render exactly sixty seconds
+        working-directory: production/nuh-painted
+        run: python render.py "$RUNNER_TEMP/nuh"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuh-painted-first-sixty
+          path: ${{ runner.temp }}/nuh/delivery/*
+          if-no-files-found: error
+      - name: Store encoded review frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/production/nuh-painted/review.jpg" --input -
+          import base64, json, os
+          from pathlib import Path
+          path=Path(os.environ["RUNNER_TEMP"])/"nuh"/"delivery"/"review.jpg"
+          print(json.dumps(dict(branch=os.environ["GITHUB_REF_NAME"],message="Store painted frame review",content=base64.b64encode(path.read_bytes()).decode())))
+          PY
