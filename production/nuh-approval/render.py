@@ -25,6 +25,11 @@ RAIN=R.uniform(size=(610,6))
 def fetch_mats():
  target=OUT/'materials.jpg'
  if target.exists():return Image.open(target).convert('RGB')
+ supplied=ROOT/'materials.jpg'
+ if supplied.exists():
+  texture=Image.open(supplied).convert('RGB')
+  texture.save(target,quality=94)
+  return texture
  source=OUT/'reference-art.zip'
  urlretrieve(PRIOR+'Nuh-AS-Full-Episode-Source.zip',source)
  def crop(image,a):
@@ -131,7 +136,7 @@ def verify_output(video,audio):
  assert max(s)>.99 and abs(np.argmax(s)-12)<=1,s
  print(f'Encoded 60.000 seconds, {FRAMES} frames at 30fps, original-track correlation {max(s):.6f}, offset {(np.argmax(s)-12)/12000:.7f}s')
  subprocess.run(['ffmpeg','-v','error','-xerror','-threads','2','-i',str(video),'-f','null','-'],check=True)
- marks=[81,123,232,341,430,540,663,696,870,1000,1063,1199,1330,1451,1582,1759]
+ marks=[81,123,254,341,430,540,663,696,910,1000,1063,1204,1330,1451,1582,1759]
  expr='+'.join(f'eq(n,{n})' for n in marks)
  review=D/'review.jpg'
  subprocess.run(['ffmpeg','-v','error','-y','-i',str(video),'-vf',f"select='{expr}',scale=296:166,tile=4x4",'-frames:v','1','-q:v','3',str(review)],check=True)
