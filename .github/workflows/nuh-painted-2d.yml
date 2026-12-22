@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/production/nuh-painted/review-v2.jpg" --input -
+          python - <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/production/nuh-painted/review-final.jpg" --input -
           import base64, json, os
           from pathlib import Path
           path=Path(os.environ["RUNNER_TEMP"])/"nuh"/"delivery"/"review.jpg"
