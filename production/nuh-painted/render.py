@@ -73,7 +73,7 @@ def scene(t,w,verse):
  if t<31.50:
   a=.47+.72*motion.e((t-24.86)/6.32)
   return motion.timeline(w.growth(t,a,True),t)
- if t<34.36:return w.village(t,'courtyard')
+ if t<34.36:return w.village(t,'few')
  if t<37.00:return w.village(t,'house')
  if t<39.10:return w.growth(t,1.19)
  if t<41.24:return w.storm(t-39.10)
