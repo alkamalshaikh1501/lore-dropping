@@ -1,0 +1,35 @@
+name: Publish reviewed Nuh opening
+on:
+  push:
+    branches: [nuh-first-minute-approval]
+    paths: [production/nuh-approval/publish-ready.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: production/nuh-approval
+      - id: approval
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          v=json.loads(Path("production/nuh-approval/publish-ready.json").read_text())
+          assert type(v["run"]) is int and v["run"]>0
+          print("run="+str(v["run"]))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuh-first-sixty-approval
+          path: delivery
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.approval.outputs.run }}
+      - name: Publish the 60-second MP4 and renderer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create nuh-first-sixty-approval delivery/Hazrat-Nuh-First-60-Seconds.mp4 delivery/Nuh-First-Minute-Source.zip --target "$GITHUB_SHA" --title "Hazrat Nuh (AS) · First 60 Seconds" --notes "Sixty-second approval cut. Source and scene timings included." --latest=false
