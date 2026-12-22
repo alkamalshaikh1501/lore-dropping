@@ -218,7 +218,7 @@ class PaintedWorld:
         self.plants(base,t)
         return base
     def village(self,t,kind):
-        im=self.assets[kind].copy()
+        im=self.assets['lane' if kind=='few' else kind].copy()
         self.air(im,t,False)
         # Foreground paths take moving, jointed actors. Figures in the brush plate
         # sit behind the active foreground.
@@ -230,6 +230,10 @@ class PaintedWorld:
             self.human(im,.28*W,.905*H,170,t,0,False,True,False)
             self.human(im,.62*W,.855*H,153,t,1,False,True,True)
             self.human(im,(.155+.024*t)*W,.768*H,120,t,3,True)
+        if kind=='few':
+            self.human(im,.413*W,.897*H,155,t,0,False,True,False)
+            self.human(im,.583*W,.879*H,146,t,1,False,True,True)
+            self.human(im,(.551+math.sin(t*1.7)*.003)*W,.822*H,128,t,2,False,False,True)
         if kind=='house':
             self.human(im,.717*W,.912*H,159,t,0,False,True,False)
             self.human(im,.867*W,.876*H,153,t,1,False,True,True)
