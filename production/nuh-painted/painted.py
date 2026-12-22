@@ -86,9 +86,12 @@ class PaintedWorld:
                 return Image.open(io.BytesIO(z.read(key))).convert('RGBA' if alpha else 'RGB')
             for name,prefix in {
                 'valley':'079b5532','early':'967608b2','lane':'a4c59abb',
-                'courtyard':'ec3d8228','house':'43dc2dd8','flood':'ec60fa7b',
+                'house':'43dc2dd8','flood':'ec60fa7b',
                 'clouds':'c6ac084d'}.items():
                 self.assets[name]=ImageOps.fit(read(prefix),(W,H),Image.Resampling.LANCZOS)
+            triptych=read('636177f9')
+            cut=triptych.crop((0,round(triptych.height*2/3)+4,triptych.width,triptych.height-4))
+            self.assets['courtyard']=ImageOps.fit(cut,(W,H),Image.Resampling.LANCZOS)
             body=read('09cdf04c',True)
             reeds=read('06d5f1f2',True)
         # Framed scenery is a fixed matte. Every acting member is isolated.
