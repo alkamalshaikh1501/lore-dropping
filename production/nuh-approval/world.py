@@ -69,9 +69,9 @@ void main(){
  if(m<.5){
   float e=fb(p.xz*.37);
   float channel=-5.+3.3*sin(p.z*.104)+1.22*sin(p.z*.22);
-  vec3 grass=mix(vec3(.115,.329,.139),vec3(.50,.57,.243),smoothstep(.28,.73,e));
-  vec3 soil=vec3(.54,.375,.22)*(.64+texturePaint(p.xz*.63,0.)*.80);
-  c=grass*(.56+1.01*texturePaint(p.xz*.47,1.));
+  vec3 grass=mix(vec3(.144,.322,.188),vec3(.45,.54,.265),smoothstep(.28,.73,e));
+  vec3 soil=vec3(.48,.377,.269)*(.64+texturePaint(p.xz*.63,0.)*.80);
+  c=grass*(.72+.79*texturePaint(p.xz*.77,1.));
   float foot=1.-smoothstep(.65,1.32,abs(p.x-11.6-.36*sin(p.z*.35)));
   foot*=smoothstep(-17.,-10.,p.z)*(1.-smoothstep(16.,19.,p.z));
   c=mix(c,soil,max(foot,1.-smoothstep(5.3,6.3,abs(p.x-channel))));
@@ -194,10 +194,10 @@ VIEWS={
  'plain':((38,18,22),(0,.16,-11),49),
  'growth':((31,14.8,29),(3,.7,-8),48),
  'centuries':((30,15.6,31),(3,.7,-7),50),
- 'courtyard':((13.1,3.40,13.2),(11.3,1.14,3.8),51),
- 'few':((14.4,2.91,12),(11.4,1.24,4.8),44),
+ 'courtyard':((19.2,6.95,15.8),(12.2,1.05,4.5),46),
+ 'few':((17.5,3.8,8.2),(12.02,1.14,5.52),48),
  'door':((13.5,2.75,14),(9.5,1.46,9.8),48),
- 'flood':((8.0,5.2,21),(-4.2,.4,-2.2),50),
+ 'flood':((6.42,8.1,15.6),(-6.0,.25,-2.3),46),
 }
 class World:
  def __init__(self,paint):
@@ -278,14 +278,14 @@ class World:
    z=17.4-(i%22)*1.47;x=river(z)+5.6+(i//22)*.18+R(-.17,.43)
    y=land(x,z)
    put('leaf',(x,y+.12,z),(R(.22,.64),R(.2,.44),R(.31,.80)),(.44,.395,.32),2,a=R(-4,4))
-  for i,(x,z) in enumerate(((6.0,17.8),(19.5,18.8),(6.1,-9.2),(22.6,-8),(5.4,10.4),(17.1,-11.2))):
+  for i,(x,z) in enumerate(((4.3,21.0),(19.5,18.8),(6.1,-9.2),(22.6,-8),(5.4,10.4),(17.1,-11.2))):
    y=land(x,z);top=(x+.39,y+4.8,z);rows['tube'].append(bone((x,y,z),top,.26,.26,(.42,.26,.109)))
    for j in range(13):
     a=j*TAU/13+i*.24
     for d in range(4):
      n=.49+d*.43
      put('leaf',(top[0]+math.cos(a)*n,top[1]+.29*math.sin(n*1.7)-n*.34,top[2]+math.sin(a)*n),
-         (.45-d*.06,.14,.99-d*.09),(.18+.018*(j%6),.345+.043*(j%4),.105),3,a=a+math.pi/2)
+         (.27-d*.046,.10,1.08-d*.13),(.18+.018*(j%6),.345+.043*(j%4),.105),3,a=a+math.pi/2)
  def actor(self,o,x,z,t,i,heading,walking,gesture):
   h=.87+.11*math.sin(i*2.31);terrain=land(x,z);u,v=math.cos(heading),math.sin(heading)
   skin=(.51+.038*(i%4),.295+.028*(i%4),.194+.018*(i%4))
@@ -301,7 +301,8 @@ class World:
   put('body',pt(0,1.77+bob,.139),(.087*h,.06*h,.087*h),skin)
   for side in [-1,1]:
    q=phase+(side>0)*math.pi;k=(q/TAU)%1
-   foot=(.21-.778*k if k<.54 else -.211+.421*smooth(.54,1,k)) if walking else side*.035
+   stride=.70*.54/(h*1.62)
+   foot=(stride*(.5-k/.54) if k<.54 else stride*(smooth(.54,1,k)-.5)) if walking else side*.035
    lift=.22*math.sin(math.pi*(k-.54)/.46) if walking and k>.54 else 0.
    hip=pt(side*.105,.821+bob,0);knee=pt(side*.12,.442+lift*.45,.10+foot*.58);ankle=pt(side*.12,.096+lift,foot)
    o['tube'] += [bone(hip,knee,.144*h,.13*h,cloth),bone(knee,ankle,.091*h,.093*h,skin)]
@@ -328,7 +329,7 @@ class World:
     self.actor(o,x,z,time,i,math.atan2(11.2-x,4.1-z),False,True)
    if key=='courtyard':
     for i in range(4):
-     x,z=9.1+i*1.34,4.7-.17*i;y=land(x,z);size=1.13+.32*math.sin(i*1.3)
+     x,z=10.2+i*1.12,4.15-.12*i;y=land(x,z);size=1.13+.32*math.sin(i*1.3)
      o['hem'].append(inst((x,y+size*.5,z),(.78,size,.64),(.44,.392,.301),1,a=.26*i))
      o['leaf'].append(inst((x,y+size*.95,z),(.39,.37,.365),(.46,.423,.324),2,a=i))
   if weather<.35:
