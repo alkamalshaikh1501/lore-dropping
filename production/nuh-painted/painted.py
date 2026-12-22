@@ -115,13 +115,22 @@ class PaintedWorld:
         rock=Image.new('L',self.rock.size)
         ImageDraw.Draw(rock).polygon([(0,54),(43,30),(91,36),(139,57),(181,92),(211,107),(258,136),(0,136)],fill=255)
         self.rock.putalpha(rock)
-        self.ridge_shade=self.assets['valley'].resize((384,216),Image.Resampling.BOX)
+
         self.spray=self.fog_masks()
+        self.house_arm=self.isolate_house_arm()
         self.awning=Image.new('RGBA',(182,65))
         d=ImageDraw.Draw(self.awning)
         d.polygon([(3,18),(134,6),(176,25),(39,54)],fill=(149,53,24,205))
         for x in range(3,163,9):
             d.line((x,18-x*.075,x+37,52-x*.13),fill=(199,112,53,139),width=3)
+    def isolate_house_arm(self):
+        # Separate one painted gesture and keep the doorway positions grounded.
+        contour=[(.605,.345),(.634,.332),(.658,.359),(.669,.401),(.702,.395),
+                 (.735,.356),(.746,.373),(.728,.422),(.694,.458),(.670,.466),
+                 (.640,.442),(.615,.406)]
+        mask=poly(contour,1.0)
+        sprite=self.assets['house'].convert('RGBA');sprite.putalpha(mask)
+        return sprite
     def fog_masks(self):
         emit=[]
         for width,height in [(184,20),(218,34),(124,23),(254,32)]:
@@ -226,7 +235,7 @@ class PaintedWorld:
         # Foreground paths take moving, jointed actors. Figures in the brush plate
         # sit behind the active foreground.
         if kind=='lane':
-            for k,(a,b,y,ht) in enumerate(((.34,.66,.929,139),(.767,.576,.82,101),(.53,.49,.707,77))):
+            for k,(a,b,y,ht) in enumerate(((.34,.66,.949,190),(.767,.576,.845,136),(.53,.49,.707,92))):
                 p=(t*.14+.29*k)%1.
                 if .06<p<.92:self.human(im,W*(a+(b-a)*p),H*(y-.055*p),int(ht*(1-.14*p)),t,k,True,flip=b<a)
         if kind=='courtyard':
@@ -234,13 +243,14 @@ class PaintedWorld:
             self.human(im,.62*W,.855*H,153,t,1,False,True,True)
             self.human(im,(.155+.024*t)*W,.768*H,120,t,3,True)
         if kind=='few':
-            self.human(im,.413*W,.897*H,155,t,0,False,True,False)
-            self.human(im,.583*W,.879*H,146,t,1,False,True,True)
+            self.human(im,.413*W,.927*H,195,t,0,False,True,False)
+            self.human(im,.583*W,.897*H,183,t,1,False,True,True)
             clock=max(0.,min(2.86,t-31.50))
-            self.human(im,(.697-.049*clock)*W,(.873-.028*clock)*H,146,t,2,True,False,True)
+            self.human(im,(.697-.049*clock)*W,(.898-.028*clock)*H,182,t,2,True,False,True)
         if kind=='house':
-            self.human(im,.717*W,.912*H,159,t,0,False,True,False)
-            self.human(im,.867*W,.876*H,153,t,1,False,True,True)
+            wave=2.2*math.sin((t-34.36)*4.)
+            arm=self.house_arm.rotate(wave,B,center=(.613*W,.365*H))
+            blend(im,arm,(0,0))
         d=ImageDraw.Draw(im,'RGBA')
         if kind=='lane':
             for j in range(28):
