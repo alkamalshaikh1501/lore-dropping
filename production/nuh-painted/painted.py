@@ -236,7 +236,8 @@ class PaintedWorld:
         if kind=='few':
             self.human(im,.413*W,.897*H,155,t,0,False,True,False)
             self.human(im,.583*W,.879*H,146,t,1,False,True,True)
-            self.human(im,(.551+math.sin(t*1.7)*.003)*W,.822*H,128,t,2,False,False,True)
+            clock=max(0.,min(2.86,t-31.50))
+            self.human(im,(.697-.049*clock)*W,(.873-.028*clock)*H,146,t,2,True,False,True)
         if kind=='house':
             self.human(im,.717*W,.912*H,159,t,0,False,True,False)
             self.human(im,.867*W,.876*H,153,t,1,False,True,True)
