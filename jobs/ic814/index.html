@@ -231,7 +231,7 @@ SC.runway=(lt,p)=>{const d=p.d,st=p.state||'parked',pl=p.place||'amritsar',tk=p.
  if(st==='bowser'){bowser(W*(-.1+.5*sm(pr*.9)),hy+240,1.7,lt)}
  if(st==='surround'){for(let i=0;i<9;i++){const x=W*(.05+i*.11),yy=hy+250-R(i)*20;jeep(x,yy,1.4,lt+i,0);man(x+54,yy+8,1.2,lt,{k:i,turban:[26,26,30],beard:[20,18,18],shirt:[190,178,150],pose:'hold',dir:-1})}}
  if(st==='commandos'){for(let i=0;i<4;i++){const k=sm((lt-.3-i*.3)/1.3);jeep(W*(1.15-k*(.3+i*.1)),hy+240-i*8,1.6,lt+i,0)}for(let i=0;i<8;i++){const k=sm((lt-1.6-i*.12)/.7);if(k>0)man(W*(.55+i*.04),hy+250+R(i)*20,1.5,lt+i,{k:i,shirt:[20,24,28],pants:[20,24,28],cap:[20,24,28],hair:false,walk:1.4,dir:-1})}}
- if(st==='stretcher'){for(const sd of[-1,1])man(W*.45+sd*70,hy+230,1.5,lt,{dir:1,shirt:[220,220,226],pants:[60,64,72],k:sd,pose:'hold'});g.fillStyle='#e8e6e0';rr(W*.45-90,hy+140,180,22,6);g.fill();g.fillStyle='rgba(0,0,0,.15)';g.fillRect(W*.45-90,hy+152,180,10)}
+ if(st==='stretcher'){for(const sd of[-1,1])man(W*.45+sd*70,hy+230,1.5,lt,{dir:1,shirt:[220,220,226],pants:[60,64,72],k:sd>0?1:2,pose:'hold'});g.fillStyle='#e8e6e0';rr(W*.45-90,hy+140,180,22,6);g.fill();g.fillStyle='rgba(0,0,0,.15)';g.fillRect(W*.45-90,hy+152,180,10)}
  if(st==='lowfuel')for(let i=0;i<6;i++)glow(W*(.2+i*.12),hy+210,40,[255,60,40],.25+.2*Math.sin(lt*5+i));
  if(st==='dark'){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(-W,-H,W*3,H*3)}
  g.save();g.globalAlpha=.25;const fg=g.createLinearGradient(0,hy-40,0,hy+120);fg.addColorStop(0,'rgba(180,190,210,0)');fg.addColorStop(1,'rgba(180,190,210,.5)');g.fillStyle=fg;g.fillRect(-W*.3,hy-40,W*1.6,160);g.restore();vig(.55)}
