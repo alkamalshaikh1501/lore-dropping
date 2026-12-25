@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 import importlib.util
 import painted
+from valley import Valley
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'nuh-approval'))
 import motion
 
@@ -19,7 +20,7 @@ FRAMES=1800
 W,H=painted.W,painted.H
 REPO='https://github.com/alkamalshaikh1501/lore-dropping'
 PRIOR=REPO+'/releases/download/nuh-as-script-animated-full/'
-PREVIEW='Hazrat-Nuh-Painted-2D-First-60-Seconds.mp4'
+PREVIEW='Hazrat-Nuh-Valley-2D-First-60-Seconds.mp4'
 VERSE='وَرَفَعْنَـٰهُ مَكَانًا عَلِيًّا'
 R=np.random.default_rng(1621)
 RAIN=R.uniform(size=(610,6))
@@ -37,7 +38,7 @@ def build_world():
     spec.loader.exec_module(water_module)
     layout=ROOT/'layout.json'
     if not layout.exists():layout=ROOT.parent/'illustrated'/'layout.json'
-    return painted.PaintedWorld(archive,layout,water_module.FloodWater)
+    return Valley(archive,layout,water_module.FloodWater)
 
 def audio_source():
  # This audio track was verified against the original master at publication.
@@ -63,20 +64,19 @@ def verify_arabic():
   return VERSE
 
 def scene(t,w,verse):
- if t<5.14:return motion.opening(t)
+ if t<5.14:return w.intro_idris(motion.opening(t),t)
  if t<9.20:return motion.maryam(t,verse)
- if t<13.36:return motion.adam(w.growth(t,0),t)
- if t<20.22:return w.growth(t,1.05*motion.e((t-14.46)/5.76))
- if t<22.26:return w.village(t,'lane')
- if t<22.96:return w.village(t,'courtyard')
- if t<24.86:return w.village(t,'lane')
+ if t<13.36:return motion.adam(w.stage(t,0,'adam'),t)
+ if t<22.26:return w.stage(t,.71*motion.e((t-14.46)/5.76),'build')
+ if t<22.96:return w.stage(t,.71,'memorial')
+ if t<24.86:return w.stage(t,.72,'call')
  if t<31.50:
-  a=.47+.72*motion.e((t-24.86)/6.32)
-  return motion.timeline(w.growth(t,a,True),t)
- if t<34.36:return w.village(t,'few')
- if t<37.00:return w.village(t,'house')
- if t<39.10:return w.growth(t,1.19)
- if t<41.24:return w.storm(t-39.10)
+  a=.72+.45*motion.e((t-24.86)/6.64)
+  return motion.timeline(w.stage(t,a,'epochs'),t)
+ if t<34.36:return w.stage(t,1.17,'few')
+ if t<37.00:return w.household(t)
+ if t<39.10:return w.stage(t,1.17,'few')
+ if t<41.24:return w.storm_same_valley(t)
  if t<48.40:return motion.series(t)
  return motion.sources(t)
 
@@ -109,11 +109,11 @@ def verify_output(video,audio):
 
 def write_plan():
  plan=[[0,2.98,'Greeting and opening ornament'],[2.98,5.14,'Idris individually on the spoken name'],
-       [5.14,9.20,'Surah Maryam 19:57, high station, intact Arabic'],[9.20,13.36,'Adam individually on spoken name, no portrayal'],
+       [5.14,9.20,'Surah Maryam 19:57, high station, intact Arabic'],[9.20,13.36,'Adam individually on spoken name with a faceless silhouette'],
        [13.36,20.22,'Increasing population, terraces and construction'],[20.22,24.86,'Change in worship and lead-in to the messenger'],
        [24.86,31.50,'Generations, evolving settlement, seasons and 950 years'],
        [31.50,34.36,'Small gathering'],[34.36,37.00,'The household divides'],
-       [37.00,39.10,'Narrative introduction'],[39.10,41.24,'Flood on spoken cue'],
+       [37.00,39.10,'Narrative introduction'],[39.10,41.24,'Flood on spoken cue in the same registered valley'],
        [41.24,48.40,'Series title and purpose'],[48.40,60,'Source method, Qur’an and Hadith']]
  (D/'timings.json').write_text(json.dumps(plan,indent=2,ensure_ascii=False)+'\n')
  return D/'timings.json'
@@ -131,8 +131,8 @@ def main():
   ff.stdin.close();assert ff.wait()==0
  verify_output(f,audio)
  plan=write_plan()
- with zipfile.ZipFile(D/'Nuh-Painted-2D-Source.zip','w',zipfile.ZIP_DEFLATED) as archive:
-  for file in ('painted.py','render.py','README.md'):
+ with zipfile.ZipFile(D/'Nuh-Valley-2D-Source.zip','w',zipfile.ZIP_DEFLATED) as archive:
+  for file in ('painted.py','valley.py','silhouettes.json','render.py','README.md'):
    archive.write(ROOT/file,file)
   shared=ROOT/'motion.py'
   if not shared.exists():shared=ROOT.parent/'nuh-approval'/'motion.py'
