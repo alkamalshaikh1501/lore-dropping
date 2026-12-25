@@ -1,8 +1,8 @@
 name: Publish reviewed Nuh opening
 on:
   push:
-    branches: [nuh-first-minute-painted-2d]
-    paths: [production/nuh-painted/publish-ready.json]
+    branches: [nuh-river-valley-continuity]
+    paths: [production/nuh-painted/publish-valley.json]
 permissions:
   contents: write
   actions: read
@@ -18,13 +18,13 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           from pathlib import Path
-          v=json.loads(Path("production/nuh-painted/publish-ready.json").read_text())
+          v=json.loads(Path("production/nuh-painted/publish-valley.json").read_text())
           assert type(v["run"]) is int and v["run"]>0
           print("run="+str(v["run"]))
           PY
       - uses: actions/download-artifact@v4
         with:
-          name: nuh-painted-first-sixty
+          name: nuh-valley-first-sixty
           path: delivery
           github-token: ${{ github.token }}
           run-id: ${{ steps.approval.outputs.run }}
@@ -32,4 +32,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create nuh-painted-first-sixty delivery/Hazrat-Nuh-Painted-2D-First-60-Seconds.mp4 delivery/Nuh-Painted-2D-Source.zip --target "$GITHUB_SHA" --title "Hazrat Nuh (AS) · Painted 2D · First 60 Seconds" --notes "Sixty-second approval cut. Source and scene timings included." --latest=false
+          gh release create nuh-valley-first-sixty delivery/Hazrat-Nuh-Valley-2D-First-60-Seconds.mp4 delivery/Nuh-Valley-2D-Source.zip --target "$GITHUB_SHA" --title "Hazrat Nuh (AS) · One Painted Valley · First 60 Seconds" --notes "Sixty-second approval cut. Source and scene timings included." --latest=false
