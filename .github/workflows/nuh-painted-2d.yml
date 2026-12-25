@@ -1,7 +1,7 @@
 name: Painted 2D Nuh approval cut
 on:
   push:
-    branches: [nuh-first-minute-painted-2d]
+    branches: [nuh-river-valley-continuity]
     paths: [production/nuh-painted/render-ready.json, .github/workflows/nuh-painted-2d.yml]
 permissions:
   contents: write
@@ -32,14 +32,14 @@ jobs:
         run: python render.py "$RUNNER_TEMP/nuh"
       - uses: actions/upload-artifact@v4
         with:
-          name: nuh-painted-first-sixty
+          name: nuh-valley-first-sixty
           path: ${{ runner.temp }}/nuh/delivery/*
           if-no-files-found: error
       - name: Store encoded review frames
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/production/nuh-painted/review-painted.jpg" --input -
+          python - <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/production/nuh-painted/review-valley.jpg" --input -
           import base64, json, os
           from pathlib import Path
           path=Path(os.environ["RUNNER_TEMP"])/"nuh"/"delivery"/"review.jpg"
