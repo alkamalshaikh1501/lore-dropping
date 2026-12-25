@@ -1,4 +1,4 @@
-name: Private caption export
+name: Caption MP4 export
 
 on:
   push:
@@ -47,14 +47,15 @@ jobs:
         env:
           BISU_RENDER_INPUT: ${{ secrets.BISU_RENDER_INPUT }}
           PYTHONUNBUFFERED: '1'
+          EXPORT_PUBLIC_MP4: '1'
         run: python production/private-caption/render.py
-      - name: Publish encrypted download
+      - name: Publish MP4 download
         if: steps.ready.outputs.enabled == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          tag="private-export-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" "$RUNNER_TEMP/Edited-Video.zip" \
-            --target "$GITHUB_SHA" --title "Encrypted video export" \
-            --notes "AES-encrypted download." --latest=false
+          tag="video-export-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" "$RUNNER_TEMP/Edited-Video.mp4" \
+            --target "$GITHUB_SHA" --title "Edited video" \
+            --notes "Edited MP4 download." --latest=false
