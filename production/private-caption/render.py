@@ -45,16 +45,18 @@ def media(path):
 
 def get_input(target):
     lines = os.environ.pop("BISU_RENDER_INPUT", "").splitlines()
-    if len(lines) < 2:
-        raise ValueError("Add the input secret with a Drive link and an archive password.")
+    if not lines or not lines[0].strip():
+        raise ValueError("Add the source Drive link as the input secret.")
     url = urlparse(lines[0].strip())
     match = re.fullmatch(r"/file/d/([A-Za-z0-9_-]+)/view/?", url.path)
-    password = lines[1]
-    if url.scheme != "https" or url.netloc != "drive.google.com" or not match or len(password) < 14:
+    public_export = os.environ.get("EXPORT_PUBLIC_MP4") == "1"
+    password = "" if public_export else (lines[1] if len(lines) >= 2 else "")
+    if url.scheme != "https" or url.netloc != "drive.google.com" or not match or (not public_export and len(password) < 14):
         raise ValueError("Secret needs a Drive file link and a password of at least 14 characters.")
     file_id = match[1]
     for value in (file_id, password):
-        print(f"::add-mask::{value.replace('%', '%25')}", flush=True)
+        if value:
+            print(f"::add-mask::{value.replace('%', '%25')}", flush=True)
     try:
         with requests.get("https://drive.usercontent.google.com/download",
                           params={"id": file_id, "export": "download", "confirm": "t"},
@@ -321,6 +323,11 @@ def main():
                   "-c","copy","-f","hash","-hash","sha256","-",capture=True)
     if audio_hash(source) != audio_hash(dest):
         raise RuntimeError("Original audio stream did not match the export.")
+    if not password:
+        published = Path(os.environ["RUNNER_TEMP"])/"Edited-Video.mp4"
+        dest.replace(published)
+        print("Full decode and source audio verified.", flush=True)
+        return
     archive=Path(os.environ["RUNNER_TEMP"])/"Edited-Video.zip"
     zipper=shutil.which("7zz") or shutil.which("7z")
     subprocess.run([zipper,"a","-tzip","-mem=AES256",f"-p{password}",str(archive),dest.name],
