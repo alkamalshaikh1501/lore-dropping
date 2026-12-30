@@ -330,8 +330,8 @@ sh("तो शायद",(t,u,d,tl)=>{cam(1+.06*u,540,1050);sky(t,1180,{top:'#1c
 // 16 — did the escape sink her?
 sh("तो क्या बचने",(t,u,d,tl)=>{cam(1+.07*u,540,1050);sky(t,1240,{hor:'#4a86c0'});
  const tip=lerp(.2,.62,sm(u));
- S(()=>{g.beginPath();g.rect(-200,-200,1480,1450);g.clip();lightpool(t,600,1240,500);ship(600,1150+sm(u)*120,.82,t,{r:tip,smoke:0,lit:.6+.4*Math.abs(Math.sin(t*7))*(u>.5?1:0)+ .4*(u<=.5?1:0)})});
- sea(t,1240);S(()=>{g.globalAlpha=.25;g.translate(0,2480);g.scale(1,-1);ship(600,1150+sm(u)*120,.82,t,{r:tip,smoke:0})});
+ S(()=>{g.beginPath();g.rect(-200,-200,1480,1450);g.clip();ship(600,1150+sm(u)*120,.82,t,{r:tip,smoke:0,lit:.6+.4*Math.abs(Math.sin(t*7))*(u>.5?1:0)+ .4*(u<=.5?1:0)})});
+ sea(t,1240);S(()=>{g.globalAlpha=.6;lightpool(t,540,1256,520)});
  for(let i=0;i<50;i++){const q=(t*.9+R(i))%1;ell(880+(R(i+1)-.5)*360*q+Math.sin(i)*60,1240+R(i+2)*40-q*60,10+q*30,5+q*10,'#eafcff',(1-q)*.8)}
  // a lifeboat rowing away
  const bx=lerp(370,260,u),by=1520+Math.sin(t*2)*10;S(()=>{g.translate(bx,by);const row=Math.sin(t*3.4);for(let i=0;i<5;i++){const px=-110+i*55;ell(px,-48+Math.sin(t*3.4+i)*5,17,21,SK[i%3]);rect(px-20,-32,40,40,['#22335a','#6a2a3a','#3a4a30','#4a3a22','#2a2a40'][i]);ln(px,-18,px-40+row*40,58,9,'#c99a58')}poly([[-180,-6],[180,-6],[130,62],[-130,62]],'#e8edf6');rect(-180,-14,360,14,'#8a5a30');txt('TITANIC',0,28,34,{sw:0,c:'#20294a'});ln(150,-14,165,-90,6,'#8a5a30');glow(165,-96,80,'255,200,100',.9);circ(165,-96,12,'#ffe3a0');ell(0,70,230,18,'#bff4ff',.35)});
