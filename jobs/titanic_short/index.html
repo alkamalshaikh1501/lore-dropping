@@ -118,7 +118,7 @@ sh("टन। टन। टन।",(t,u,d,tl)=>{cam(1+.07*u,540,800);sky(t,1700,
  const hy=940+Math.abs(sw)*150;ln(640+sw*-280,800,700,hy,12,'#d9c9a0');ln(700,hy,710,hy+110,12,'#d9c9a0');
  ell(712,hy+30,56,66,'#2b3f6e');for(let i=0;i<4;i++)ell(682,hy+2+i*27,34,14,'#3a5390');stroke([[730,hy+70],[900,hy+330],[1180,hy+450]],150,'#1b2a4c');
  beats.forEach((b,i)=>{const a=tl-b;if(a>0&&a<.9){for(let k=0;k<3;k++){const r=210+a*520+k*60;S(()=>{g.globalAlpha=cl(1-a/.9)*(1-k*.28);g.strokeStyle='#ffe9a8';g.lineWidth=9-k*2;g.beginPath();g.arc(640,590,r,PI*.8,PI*1.2);g.stroke();g.beginPath();g.arc(640,590,r,-PI*.2,PI*.2);g.stroke()})}glow(640,600,380,'255,200,90',.35*(1-a))}
-  if(a>0)txt('टन',[240,860,330][i],[900,1180,1400][i],150,{f:'Poppins',c:'#ffe9a8',s:back(a/.3),r:[-.12,.1,-.06][i],a:1})});
+  if(a>0)txt('CLANG',[300,770,350][i],[900,1180,1400][i],130,{f:'Poppins',c:'#ffe9a8',s:back(a/.3),r:[-.12,.1,-.06][i],a:1})});
  flecks(t,60,.6)},[[0,'bell',1],[0,'bell',1,'टन। टन। टन।@2'],[0,'bell',1,'टन। टन। टन।@3']]);
 
 // 2 — lookout shouts into the phone
@@ -325,7 +325,7 @@ sh("तो शायद",(t,u,d,tl)=>{cam(1+.06*u,540,1050);sky(t,1180,{top:'#1c
  // crumpled bow
  S(()=>{g.translate(x+450,y-40);g.scale(.95,.95);poly([[10,-62],[46,-48],[22,-32],[52,-8],[18,6],[40,34],[-14,36],[0,-4],[-18,-30]],'#2a1420');stroke([[10,-62],[46,-48],[22,-32],[52,-8],[18,6],[40,34]],6,'#ff8a5a')});
  for(let i=0;i<5;i++){const bx=((t*60+i*260)%1400)-150,by=560+i*70+Math.sin(t*2+i)*20,f=Math.sin(t*9+i)*16;stroke([[bx-24,by-f],[bx,by],[bx+24,by-f]],6,'#2a1a3a')}
- word('शायद…','शायद',540,430,170,{f:'Poppins',c:'#fff'})},[[0,'ding',.7],[0,'sea',.6]]);
+ word('MAYBE…','शायद',540,430,170,{c:'#fff'})},[[0,'ding',.7],[0,'sea',.6]]);
 
 // 16 — did the escape sink her?
 sh("तो क्या बचने",(t,u,d,tl)=>{cam(1+.07*u,540,1050);sky(t,1240,{hor:'#4a86c0'});
