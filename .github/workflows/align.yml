@@ -19,7 +19,7 @@ jobs:
         env:
           JOBS: ${{ inputs.jobs }}
         run: |
-          pip install -q faster-whisper
+          pip install -q faster-whisper "av<16"
           python3 align.py $JOBS
       - name: Commit timings
         run: |
